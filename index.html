@@ -820,6 +820,11 @@ function nextMonday() {
   d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
   return d.toDateString();
 }
+// Weeks between cohorts: the founder's setting, or the default.
+function cohortGap() {
+  const cohort = load('founder.cohort', null);
+  return cohort && cohort.gap ? cohort.gap : CONFIG.cohortGap;
+}
 function freshCourse() {
   // The founder sets the next cohort date on the approval page.
   const cohort = load('founder.cohort', null);
@@ -940,7 +945,7 @@ $('jumpWeek').onclick = function () {
 };
 // Join the next cohort: earlier levels stay complete, this level starts over.
 $('repeatLevel').onclick = function () {
-  course.week -= CONFIG.cohortGap;
+  course.week -= cohortGap();
   course.repeating = course.level;
   course.done = course.done.filter(function (i) { return i < course.level; });
   course.step = 0;
@@ -1216,7 +1221,9 @@ function drawApproval() {
   const cells = getCells();
   const waiting = cells.map(function (c, i) { return { c: c, i: i }; }).filter(function (x) { return x.c.status === 'waiting'; });
   $('waitingList').innerHTML = waiting.length ? waiting.map(function (x) {
-    return '<li data-i="' + x.i + '"><b>' + esc(x.c.topic) + ':</b> <input class="annTitle" type="text" value="' + esc(x.c.title) + '"> ' +
+    return '<li data-i="' + x.i + '"><b>About ' + esc(x.c.topic) + '</b>' +
+      '<label>Title <input class="annTitle" type="text" value="' + esc(x.c.title) + '"></label>' +
+      '<label>Message (what students will see) <textarea class="annBody" rows="3">' + esc(x.c.html) + '</textarea></label>' +
       '<button data-act="approve">Approve</button> <button data-act="reject">Reject</button></li>';
   }).join('') : '<li>Nothing is waiting.</li>';
 
@@ -1265,6 +1272,7 @@ $('waitingList').onclick = function (e) {
   const cells = getCells();
   const cell = cells[Number(li.dataset.i)];
   cell.title = li.querySelector('.annTitle').value.trim() || cell.title;
+  cell.html = li.querySelector('.annBody').value;
   cell.status = act === 'approve' ? 'posted' : 'rejected';
   setCells(cells);
   drawApproval();

@@ -1,0 +1,86 @@
+/* WebHub Apps Bootcamp styles, built from the WebHub Apps glass kit.
+   Same colors, glass panels, edges and raised buttons as the kit.
+   The kit's phone-only parts (status bar, chat bubbles, control center)
+   aren't used here. To use the kit's font and logo, add
+   assets/font.woff2 and assets/logo.webp and uncomment the @font-face. */
+
+/* @font-face{font-family:"Plus Jakarta Sans";src:url(assets/font.woff2);font-weight:200 800;font-display:swap} */
+
+/* ===== COLORS: change the brand here (from the glass kit) ===== */
+:root{
+  --bg:#03040c;--ink:#f7f8ff;--soft:#b5b7cc;--cyan:#4ee9ff;--blue:#6457fb;--violet:#aa80ff;--pink:#f28bfa;--red:#ff3b5f;
+  --card:#1b2347;--mine:linear-gradient(110deg,#1f6be0,#6457fb 57%,#8a3fe0);
+  --glass:linear-gradient(160deg,#1a2150e6,#0c0f26eb 50%,#28174ae6);
+  --tile:linear-gradient(160deg,#2a3269d9,#1a1c42d9 55%,#33205cd9);
+  --edge:inset 0 0 0 1px rgba(184,202,255,.22),inset 0 1px 0 rgba(255,255,255,.34);
+  --glow:radial-gradient(circle at 15% 12%,#6457fb55,transparent 42%),radial-gradient(circle at 88% 72%,#f28bfa3a,transparent 46%);
+}
+
+/* ===== BASICS ===== */
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{
+  color-scheme:dark;margin:0 auto;max-width:900px;padding:16px 14px 48px;
+  background:var(--glow) fixed,var(--bg);color:var(--ink);
+  font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.04em;margin:8px 0}
+h2{font-size:24px;letter-spacing:-.02em;margin:0 0 8px}
+h3{font-size:18px;margin:18px 0 6px}
+h4{margin:10px 0 4px}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+small{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== NAVIGATION ===== */
+header nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+/* ===== BUTTONS: raised glass keys (from the kit) ===== */
+button{
+  font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;
+  min-height:44px;padding:0 16px;margin:2px 0;border:0;border-radius:99px;
+  background:var(--tile);box-shadow:var(--edge),0 4px 0 #0a0c24,0 12px 16px -4px #000c;
+  transition:transform .1s;
+}
+button:active{transform:translateY(4px);box-shadow:var(--edge)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button[type=submit],#wizNext,#labRun,#projectSend{
+  background:radial-gradient(circle at 34% 22%,#ffffff80,transparent 42%),var(--mine);color:#fff;
+  box-shadow:inset 0 1px 0 #ffffff80,0 4px 0 #38209a,0 8px 22px #6457fb88;
+}
+
+/* ===== SCREENS: glass panels ===== */
+section.screen{
+  margin-top:16px;padding:18px 16px;border-radius:26px;
+  background:var(--glass);box-shadow:var(--edge),0 5px 0 #0a0c24,0 20px 40px #000;
+}
+.box{margin:10px 0;padding:12px 14px;border-radius:20px;background:#141838;box-shadow:var(--edge)}
+.todo{color:var(--pink);font-size:14px}
+
+/* ===== FORMS ===== */
+label{display:block;margin:8px 0}
+input[type=text],input[type=email],input[type=url],input[type=date],input[type=number],select,textarea{
+  display:block;width:100%;margin-top:4px;padding:10px 14px;border:0;border-radius:14px;
+  background:#0c0f26;color:var(--ink);font:inherit;box-shadow:var(--edge);
+}
+input[type=radio],input[type=checkbox],input[type=range]{accent-color:var(--violet)}
+label:has(> input[type=radio]),label:has(> input[type=checkbox]){display:flex;gap:10px;align-items:flex-start}
+label:has(> input[type=range]) input{width:100%}
+
+/* ===== TABLES, CODE, FRAMES ===== */
+table{border-collapse:collapse;width:100%;margin:6px 0}
+td,th{padding:8px;border-bottom:1px solid #b8caff30;text-align:left;vertical-align:top}
+th{color:var(--soft);font-weight:600}
+pre{margin:8px 0;padding:10px 12px;border-radius:12px;background:#02030a;color:var(--cyan);
+  font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+iframe{width:100%;height:280px;border:0;border-radius:16px;background:#fff;box-shadow:var(--edge)}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+/* ===== MENTOR SPACE: cells ===== */
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+.cell{min-height:110px;border-radius:22px;padding:12px;text-align:left;display:block}
+.cell.blank{display:grid;place-items:center;text-align:center;color:var(--soft);
+  border:2px dashed #b8caff55;background:none;box-shadow:none;border-radius:22px;padding:12px}

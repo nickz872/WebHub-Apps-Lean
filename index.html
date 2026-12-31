@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WebHub Apps Bootcamp – Bare Skeleton</title>
-<meta name="claude:search" content="A plain, unstyled skeleton of a production web development bootcamp app. It has a sign-in screen, a five-step onboarding wizard with a choice between a payroll plan and a $500 introductory offer, the job terms, a classroom with a simulated screen of eight technology buttons, an 18-week cohort calendar, a mentor chat, a Code lab that runs pasted HTML, a Mentor Space with saved artifacts and a table that grows by itself, a tuition tracker and a system check. Also called a wireframe or Milestone 1 build.">
 <meta name="description" content="WebHub Apps Bootcamp: learn to build software with AI in 18 weeks. Built by the WebHub Apps team.">
 <meta name="author" content="WebHub Apps team">
 <!--
   WebHub Apps Bootcamp
-  Milestone 2: Supabase connected (sign-in by email link + database).
+  Milestone 1: bare skeleton, aligned with "WebHub Apps Bootcamp: app
+  description and journeys" (Dec 31, 2026). Sign-in by email link uses
+  Supabase.
   Plain HTML on purpose. No styling yet. Only the public publishable key
   is used, from config.js. No secret keys ever go in this page.
   Built by the WebHub Apps team.
@@ -36,31 +37,22 @@
     2. Classroom (12 levels, simulated screen with 8 technologies, checkpoint,
        cohort calendar, mentor chat with Astra .3, milestones)
     3. Code lab (paste code, run it live)
-    4. Mentor Space (Astra's artifacts + her self-growing table)
+    4. Mentor Space (one blank cell that Astra fills; students read only)
     5. My tuition
     6. System check (health pipe) + developer tools (remove before launch)
+    7. Approval page for the founder
+
+  Build milestones: M1 this skeleton, M2 to M9 as planned, M10 testing,
+  polish and launch.
 -->
-<style>
-  /* Only what the skeleton needs to work. Real styling comes in the last milestone. */
-  [hidden] { display: none !important; }
-  body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 12px; line-height: 1.5; }
-  section.screen { border-top: 2px solid #999; margin-top: 16px; padding-top: 8px; }
-  .box { border: 1px dashed #999; padding: 8px; margin: 8px 0; }
-  table { border-collapse: collapse; }
-  td, th { border: 1px solid #999; padding: 4px; min-width: 80px; }
-  td[contenteditable] { background: #fffbe6; }
-  iframe { width: 100%; height: 260px; border: 1px solid #999; background: #fff; }
-  textarea { width: 100%; }
-  pre { background: #eee; padding: 8px; white-space: pre-wrap; }
-  .todo { color: #a00; }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <!-- ================= 0. HEADER AND NAVIGATION ================= -->
 <header>
   <h1>WebHub Apps Bootcamp</h1>
-  <p class="todo">Sign-in and the database are connected. Payments, payroll and the mentor connect in later milestones.</p>
+  <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
   <nav>
     <button data-go="signin">Sign in</button>
     <button data-go="wizard">Enroll</button>
@@ -68,6 +60,7 @@
     <button data-go="lab">Code lab</button>
     <button data-go="space">Mentor Space</button>
     <button data-go="tuition">My tuition</button>
+    <button data-go="approval">Approval (founder)</button>
     <button data-go="health">System check</button>
   </nav>
 </header>
@@ -165,8 +158,10 @@
     <div id="agreeLines"></div>
     <div class="jobTerms box"></div>
     <label>Type your full name to accept <input id="acceptName" type="text"></label>
+    <label>Your email, for your copy of the agreement <input id="acceptEmail" type="email" autocomplete="email"></label>
     <!-- TODO before launch: final agreement text reviewed by a lawyer. -->
     <!-- TODO Milestone 2: save acceptance to Supabase after sign-in. -->
+    <!-- TODO next milestone: the welcome email is sent from the server with Nick's template. -->
   </div>
 
   <p>
@@ -244,6 +239,16 @@
     <p class="todo">TODO next milestone: send the question to a server function that calls OpenAI. The key stays on the server, never in this page.</p>
   </div>
 
+  <!-- Final project: opens after level 12 -->
+  <div class="box" id="projectBox" hidden>
+    <h3>Your final project</h3>
+    <p>You finished all 12 levels. Present your project: Astra reviews it and recommends whether you're ready, and WebHub Apps makes the decision.</p>
+    <label>Project link <input id="projectLink" type="url" placeholder="https://"></label>
+    <label>What it does <textarea id="projectNote" rows="3"></textarea></label>
+    <button id="projectSend">Present my project</button>
+    <p id="projectMsg"></p>
+  </div>
+
   <h3>The 10 milestones of Bare Skeleton Linear Development</h3>
   <ol id="milestoneList"></ol>
 </section>
@@ -276,25 +281,18 @@
 <!-- ================= 4. MENTOR SPACE ================= -->
 <section class="screen" id="space" hidden>
   <h2>Mentor Space</h2>
-  <p>Astra's own workspace. She builds artifacts here and stores what she needs in her table.</p>
-
-  <h3>Artifacts</h3>
-  <ul id="artifactList"></ul>
-  <label>Artifact name <input id="artName" type="text"></label>
-  <label>Artifact HTML <textarea id="artCode" rows="6"></textarea></label>
-  <button id="artSave">Save artifact</button>
-  <button id="artPreviewBtn">Preview</button>
-  <!-- sandbox="" keeps an artifact from running scripts or touching this page. -->
-  <iframe id="artPreview" sandbox="" title="Artifact preview"></iframe>
-
-  <h3>Astra's table</h3>
-  <p>The table grows by itself: type in the last row and a new empty row appears. Saved in this browser for now.</p>
-  <label>New column name <input id="colName" type="text"></label>
-  <button id="addCol">Add column</button>
-  <button id="addRow">Add row</button>
-  <button id="clearTable">Clear table</button>
-  <table id="spaceTable"></table>
-  <p class="todo">TODO next milestone: move this table to Supabase through an Edge Function, so Astra can read and write it from the server.</p>
+  <p><span class="mentorName">Astra .3</span>'s own area. It starts blank and fills itself as she creates: apps, websites, announcements or ideas.</p>
+  <div id="cellGrid" class="cells"></div>
+  <div class="box" id="cellOpen" hidden>
+    <h3 id="cellTitle"></h3>
+    <p id="cellMeta"></p>
+    <!-- sandbox="allow-scripts" runs Astra's app inside the frame only. -->
+    <iframe id="cellPreview" sandbox="allow-scripts" title="Astra's creation"></iframe>
+    <button id="cellCodeBtn">See the code</button>
+    <button id="cellClose">Close</button>
+    <pre id="cellCode" hidden></pre>
+  </div>
+  <p class="todo">TODO next milestone: Astra creates from the server (Edge Function + OpenAI) and each creation is saved as a row in Supabase. Only the server can write; signed-in students can read.</p>
 </section>
 
 <!-- ================= 5. MY TUITION ================= -->
@@ -317,16 +315,10 @@
   <div class="planStandard">
   <h3 id="payTitle">You owe nothing today</h3>
   <p id="payText"></p>
-  <p>Job status:
-    <select id="jobStatus">
-      <option>No offer yet</option>
-      <option>Job offered</option>
-      <option>Conditions not met</option>
-    </select>
-  </p>
+  <p>Job status: <b id="jobStatusOut">No offer yet</b> (set by WebHub Apps)</p>
   <p>Tuition paid: <span id="paid">$0.00</span></p>
   <p>Tuition left: <span id="left">$3,500.00</span></p>
-  <label>Weeks paid (0 to 52) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
+  <label>Weeks paid (0 to 52, developer tool) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
   <p>Week <span id="weeksOut">12</span> of 52</p>
   <p class="todo">TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls.</p>
   </div>
@@ -335,6 +327,51 @@
 
   <h3>Agreement</h3>
   <p id="agreementOut">Not accepted yet.</p>
+
+  <h3>Disagree with a decision?</h3>
+  <p>Tell WebHub Apps what happened. A person reads it and answers you.</p>
+  <label>Your message <textarea id="disputeText" rows="3"></textarea></label>
+  <button id="disputeSend">Send to WebHub Apps</button>
+  <p id="disputeMsg"></p>
+  <ul id="disputeList"></ul>
+</section>
+
+<!-- ================= 7. APPROVAL PAGE (FOUNDER) ================= -->
+<section class="screen" id="approval" hidden>
+  <h2>Approval page</h2>
+  <p>For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
+  <p class="todo">TODO Milestone 2: only the founder's account can open this page.</p>
+
+  <h3>1. Cohort dates</h3>
+  <label>Next cohort starts <input id="cohortStartIn" type="date"></label>
+  <label>A new cohort starts every <input id="cohortGapIn" type="number" min="1" max="52"> weeks</label>
+  <button id="cohortSave">Save dates</button>
+  <p id="cohortMsg"></p>
+
+  <h3>2. Astra's weekly report</h3>
+  <div class="box" id="reportBox">Astra's first report arrives at the end of week 1.</div>
+
+  <h3>Astra's log: requests and suggestions</h3>
+  <p>Everything Astra asks you for or suggests, newest first.</p>
+  <p>
+    <button class="logFilter" data-type="all">All</button>
+    <button class="logFilter" data-type="request">Requests</button>
+    <button class="logFilter" data-type="suggestion">Suggestions</button>
+  </p>
+  <ul id="astraLog"></ul>
+
+  <h3>3. Announcements waiting for you</h3>
+  <p>Astra posts freely, except announcements about money, jobs or dates.</p>
+  <ul id="waitingList"></ul>
+
+  <h3>4 to 6. Students</h3>
+  <table id="studentTable"></table>
+
+  <h3>7. Students who disagree with a decision</h3>
+  <ul id="disputeAdmin"></ul>
+
+  <h3>Emails waiting to send</h3>
+  <ul id="outboxList"></ul>
 </section>
 
 <!-- ================= 6. SYSTEM CHECK (HEALTH PIPE) ================= -->
@@ -344,6 +381,7 @@
   <h3>Developer tools (remove before launch)</h3>
   <button id="jumpWeek">Jump to the next level's date</button>
   <button id="restart">Reset my progress</button> (keeps Astra's Mentor Space)
+  <button id="astraCreate">Astra creates something (simulation)</button>
 </section>
 
 </main>
@@ -368,6 +406,11 @@ const CONFIG = {
   mentorEngine: 'OpenAI api 6.3 sol',
   mentorEndpoint: null,            // TODO next milestone, e.g. '/api/mentor'
   spaceEndpoint: null,             // TODO next milestone, e.g. Supabase Edge Function
+
+  // Emails. Nick sends the templates; until then body is null and nothing is sent.
+  emails: {
+    agreementAccepted: { subject: 'Welcome to WebHub Apps Bootcamp', body: null }
+  },
 
   // Money, in cents so the math stays exact.
   tuitionCents: 350000,            // $3,500.00
@@ -422,6 +465,13 @@ const CONFIG = {
 // Small helper: find an element by id.
 function $(id) { return document.getElementById(id); }
 
+// Makes text safe to put inside HTML (names and messages come from people).
+function esc(text) {
+  return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
 // Small helper: show cents as dollars, like $1,990.38.
 function money(cents) {
   return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -454,7 +504,9 @@ function show(screenId) {
   });
   if (screenId === 'health') runHealthCheck();
   if (screenId === 'tuition') drawTuition();
-  if (screenId === 'classroom') drawClassroom();
+  if (screenId === 'classroom') { drawClassroom(); greetStudent(); }
+  if (screenId === 'approval') drawApproval();
+  if (screenId === 'space') drawCells();
 }
 
 // =====================================================================
@@ -502,6 +554,8 @@ function drawSignIn() {
   $('signinForm').hidden = !!currentUser;
   $('signedIn').hidden = !currentUser;
   $('userEmail').textContent = currentUser ? currentUser.email : '';
+  // Fill in the agreement email from the signed-in account.
+  if (currentUser && !$('acceptEmail').value) $('acceptEmail').value = currentUser.email;
 }
 
 // Runs when the page opens, after the email link, and on sign-out.
@@ -577,9 +631,14 @@ $('wizNext').onclick = function () {
   // Last step: every box checked and a name typed.
   const allChecked = [...document.querySelectorAll('.agree')].every(function (b) { return b.checked; });
   const name = $('acceptName').value.trim();
+  const email = $('acceptEmail').value.trim();
   if (!allChecked || !name) { $('wizMsg').textContent = 'Check every line and type your full name.'; return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('wizMsg').textContent = 'Type your email so we can send you a copy.'; return; }
   $('wizMsg').textContent = '';
-  save('bootcamp.accepted', { name: name, plan: getPlan(), at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }) });
+  const accepted = { name: name, email: email, plan: getPlan(), at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }) };
+  save('bootcamp.accepted', accepted);
+  // Accepting and continuing sends the student an email.
+  queueEmail('agreementAccepted', email, accepted);
   // Accepting starts a new cohort on the next Monday.
   course = freshCourse();
   saveCourse();
@@ -607,7 +666,12 @@ function nextMonday() {
   return d.toDateString();
 }
 function freshCourse() {
-  return { start: nextMonday(), week: 0, level: 0, step: 0, done: [], repeating: -1, simpler: false };
+  // The founder sets the next cohort date on the approval page.
+  const cohort = load('founder.cohort', null);
+  const start = cohort && cohort.start && new Date(cohort.start + 'T12:00:00') > new Date()
+    ? new Date(cohort.start + 'T12:00:00').toDateString()
+    : nextMonday();
+  return { start: start, week: 0, level: 0, step: 0, done: [], repeating: -1, simpler: false, greeted: false };
 }
 let course = load('bootcamp.course', null) || freshCourse();
 function saveCourse() { save('bootcamp.course', course); }
@@ -632,7 +696,10 @@ function drawClassroom() {
   const atCheckpoint = course.step === CHECKPOINT;
   const passed = course.done.includes(lv);
 
-  $('progress').textContent = n === 12 ? 'All 12 levels complete. Open My tuition to see what happens next.' : n + ' of 12 levels complete.';
+  $('progress').textContent = n === 12 ? 'All 12 levels complete. Present your final project below.' : n + ' of 12 levels complete.';
+  $('projectBox').hidden = n < 12;
+  const project = load('bootcamp.project', null);
+  $('projectMsg').textContent = project ? 'Presented on ' + project.at + '. Astra is reviewing it.' : '';
 
   // Levels
   $('levelList').innerHTML = CONFIG.levels.map(function (title, i) {
@@ -665,7 +732,7 @@ function drawClassroom() {
   // Step buttons
   $('prevStep').disabled = course.step === 0;
   $('nextStep').hidden = atCheckpoint && !(passed && (lv === 11 || isOpen(lv + 1)));
-  $('nextStep').textContent = atCheckpoint ? (lv < 11 ? 'Start level ' + (lv + 2) : 'See my tuition')
+  $('nextStep').textContent = atCheckpoint ? (lv < 11 ? 'Start level ' + (lv + 2) : 'Present my final project')
     : course.step === CHECKPOINT - 1 ? 'Take the checkpoint' : 'Next: ' + CONFIG.tech[course.step + 1];
   $('simpler').hidden = atCheckpoint || lv === 0;
   $('simpler').textContent = course.simpler ? 'Back to my level' : 'Explain it simpler';
@@ -697,7 +764,7 @@ $('prevStep').onclick = function () { course.step = Math.max(0, course.step - 1)
 $('nextStep').onclick = function () {
   if (course.step < CHECKPOINT) { course.step++; }
   else if (course.level < 11) { course.level++; course.step = 0; course.simpler = false; }
-  else { show('tuition'); return; }
+  else { $('projectBox').scrollIntoView(); return; }
   saveCourse(); drawClassroom();
 };
 $('simpler').onclick = function () { course.simpler = !course.simpler; saveCourse(); drawClassroom(); };
@@ -726,6 +793,15 @@ $('repeatLevel').onclick = function () {
 };
 $('milestoneList').innerHTML = CONFIG.milestones.map(function (m) { return '<li>' + m + '</li>'; }).join('');
 
+// ---- Final project ----
+$('projectSend').onclick = function () {
+  const link = $('projectLink').value.trim();
+  if (!link) { $('projectMsg').textContent = 'Add the link to your project first.'; return; }
+  save('bootcamp.project', { link: link, note: $('projectNote').value.trim(), at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }), review: null });
+  astraLog('request', 'Review the final project of ' + (load('bootcamp.name', '') || 'a student') + ' and recommend whether they are ready.');
+  drawClassroom();
+};
+
 // ---- Mentor chat ----
 document.querySelectorAll('.mentorName').forEach(function (el) { el.textContent = CONFIG.mentorName; });
 document.querySelectorAll('.mentorEngine').forEach(function (el) { el.textContent = CONFIG.mentorEngine + ' (not connected yet)'; });
@@ -734,6 +810,14 @@ function addChat(who, text) {
   const p = document.createElement('p');
   p.textContent = who + ': ' + text;   // textContent keeps typed text as plain text
   $('chatLog').appendChild(p);
+}
+// Astra introduces herself the first time the classroom opens.
+function greetStudent() {
+  if (course.greeted) return;
+  course.greeted = true;
+  saveCourse();
+  addChat(CONFIG.mentorName, 'Hi ' + (load('bootcamp.name', '') || 'there') + ', I\'m ' + CONFIG.mentorName +
+    ', your mentor. Before we start, tell me what you already know about building websites, so I can write your lessons for your level.');
 }
 function askMentor(question) {
   addChat('You', question);
@@ -806,117 +890,123 @@ $('labUndo').onclick = function () { lab.code[labUndo.kind] = labUndo.code; labU
 
 // =====================================================================
 // 4. MENTOR SPACE
-// Astra's artifacts and her self-growing table, saved in localStorage.
-// window.MentorSpace is the small API Astra will call in the next milestone.
+// One blank cell at the end, always. When Astra fills it, her creation
+// becomes a row and a new blank cell appears. Students can only read.
+// Saved in this browser for now (next milestone: a Supabase table that
+// only the server, where Astra runs, can write).
 // =====================================================================
+// A cell: { kind, title, html, topic, status, at }
+//   kind: 'app', 'website', 'announcement' or 'idea'
+//   topic: 'money', 'jobs' or 'dates' for announcements that need approval
+//   status: 'posted', 'waiting' (for the founder) or 'rejected'
+function getCells() { return load('space.cells', []); }
+function setCells(cells) { save('space.cells', cells); }
 
-// ---- Artifacts ----
-function drawArtifacts() {
-  const list = load('space.artifacts', []);
-  $('artifactList').innerHTML = '';
-  list.forEach(function (a, i) {
-    const li = document.createElement('li');
-    li.textContent = a.name + ' ';
-    const open = document.createElement('button');
-    open.textContent = 'Open';
-    open.onclick = function () { $('artName').value = a.name; $('artCode').value = a.html; $('artPreview').srcdoc = a.html; };
-    const del = document.createElement('button');
-    del.textContent = 'Remove';
-    del.onclick = function () { list.splice(i, 1); save('space.artifacts', list); drawArtifacts(); };
-    li.append(open, ' ', del);
-    $('artifactList').appendChild(li);
+function drawCells() {
+  const posted = getCells().filter(function (c) { return c.status === 'posted'; });
+  $('cellGrid').innerHTML = posted.map(function (c, i) {
+    return '<button class="cell" data-cell="' + i + '"><b>' + esc(c.title) + '</b><br><small>' + esc(c.kind) + ', ' + esc(c.at) + '</small></button>';
+  }).join('') + '<div class="cell blank">Waiting for ' + esc(CONFIG.mentorName) + '\'s next creation</div>';
+}
+$('cellGrid').onclick = function (e) {
+  const b = e.target.closest('[data-cell]');
+  if (!b) return;
+  const c = getCells().filter(function (x) { return x.status === 'posted'; })[Number(b.dataset.cell)];
+  $('cellOpen').hidden = false;
+  $('cellTitle').textContent = c.title;
+  $('cellMeta').textContent = 'A' + (c.kind === 'app' || c.kind === 'idea' || c.kind === 'announcement' ? 'n ' : ' ') + c.kind + ' by ' + CONFIG.mentorName + ', ' + c.at;
+  $('cellPreview').srcdoc = c.html;
+  $('cellCode').textContent = c.html;
+  $('cellCode').hidden = true;
+};
+$('cellCodeBtn').onclick = function () { $('cellCode').hidden = !$('cellCode').hidden; };
+$('cellClose').onclick = function () { $('cellOpen').hidden = true; };
+
+// Astra fills the blank cell. Announcements about money, jobs or dates
+// wait for the founder instead of posting.
+function createInSpace(item) {
+  const needsApproval = item.kind === 'announcement' && ['money', 'jobs', 'dates'].includes(item.topic);
+  const cells = getCells();
+  cells.push({
+    kind: item.kind, title: item.title, html: item.html, topic: item.topic || null,
+    status: needsApproval ? 'waiting' : 'posted',
+    at: new Date().toLocaleDateString('en-US', { dateStyle: 'medium' })
   });
+  setCells(cells);
+  if (needsApproval) astraLog('request', 'Approve my announcement about ' + item.topic + ': "' + item.title + '".');
+  drawCells();
 }
-function saveArtifact(name, html) {
-  const list = load('space.artifacts', []);
-  const found = list.find(function (a) { return a.name === name; });
-  if (found) found.html = html; else list.push({ name: name, html: html });
-  save('space.artifacts', list);
-  drawArtifacts();
-}
-$('artSave').onclick = function () {
-  const name = $('artName').value.trim() || 'Untitled ' + (load('space.artifacts', []).length + 1);
-  saveArtifact(name, $('artCode').value);
-};
-$('artPreviewBtn').onclick = function () { $('artPreview').srcdoc = $('artCode').value; };
 
-// ---- Self-growing table ----
-// Shape: { columns: ['Key', 'Value', 'Notes'], rows: [['', '', '']] }
-function getTable() { return load('space.table', { columns: ['Key', 'Value', 'Notes'], rows: [['', '', '']] }); }
-function setTable(t) {
-  // Keep one empty row at the bottom, so the table always has room to grow.
-  const last = t.rows[t.rows.length - 1];
-  if (!last || last.some(function (c) { return c !== ''; })) t.rows.push(t.columns.map(function () { return ''; }));
-  save('space.table', t);
+// The API Astra will use from the server in the next milestone.
+window.MentorSpace = { create: createInSpace, list: getCells };
+
+// Developer tool: pretend Astra made something, to see the space fill.
+const ASTRA_SAMPLES = [
+  { kind: 'app', title: 'Tip calculator', html: '<label>Bill <input id="b" type="number" value="40"></label> <button onclick="o.textContent=(b.value*0.2).toFixed(2)">20% tip</button> <b id="o"></b>' },
+  { kind: 'idea', title: 'Build a page for a family recipe', html: '<p>Idea: put a family recipe online with HTML, then style it with CSS.</p>' },
+  { kind: 'announcement', topic: 'dates', title: 'Level 7 opens next Monday', html: '<p>Level 7 opens next Monday for this cohort.</p>' },
+  { kind: 'website', title: 'Hello, cohort', html: '<h1>Hello, cohort</h1><p>Welcome to WebHub Apps Bootcamp.</p>' }
+];
+$('astraCreate').onclick = function () {
+  const sample = ASTRA_SAMPLES[getCells().length % ASTRA_SAMPLES.length];
+  createInSpace(sample);
+  if (sample.kind === 'idea') astraLog('suggestion', 'Students could practice with a family recipe page this week.');
+  $('astraCreate').textContent = 'Created: ' + sample.title;
+};
+
+// =====================================================================
+// ASTRA'S LOG: requests and suggestions for the founder
+// Entry: { type: 'request' or 'suggestion', text, at }
+// =====================================================================
+let logFilter = 'all';
+function astraLog(type, text) {
+  const log = load('astra.log', []);
+  log.unshift({ type: type, text: text, at: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) });
+  save('astra.log', log);
+  drawAstraLog();
 }
-function drawTable() {
-  const t = getTable();
-  const table = $('spaceTable');
-  table.innerHTML = '';
-  const head = table.insertRow();
-  t.columns.forEach(function (c) { const th = document.createElement('th'); th.textContent = c; head.appendChild(th); });
-  t.rows.forEach(function (row, r) {
-    const tr = table.insertRow();
-    t.columns.forEach(function (c, col) {
-      const td = tr.insertCell();
-      td.contentEditable = 'true';
-      td.textContent = row[col] || '';
-      td.onblur = function () {
-        const tt = getTable();
-        tt.rows[r][col] = td.textContent;
-        setTable(tt);
-        drawTable();
-      };
-    });
+function drawAstraLog() {
+  const log = load('astra.log', []).filter(function (e) { return logFilter === 'all' || e.type === logFilter; });
+  $('astraLog').innerHTML = log.length
+    ? log.map(function (e) { return '<li><b>' + (e.type === 'request' ? 'Request' : 'Suggestion') + '</b>, ' + esc(e.at) + ': ' + esc(e.text) + '</li>'; }).join('')
+    : '<li>Nothing yet.</li>';
+}
+document.querySelectorAll('.logFilter').forEach(function (b) {
+  b.onclick = function () { logFilter = b.dataset.type; drawAstraLog(); };
+});
+window.Astra = { log: astraLog };
+
+// =====================================================================
+// EMAILS
+// Accepting the agreement queues a welcome email. Nothing is sent yet:
+// Nick is writing the templates, and sending happens on the server in
+// the next milestone (the email service's key never goes in this page).
+// =====================================================================
+function queueEmail(templateKey, to, data) {
+  const outbox = load('emails.outbox', []);
+  outbox.push({
+    template: templateKey,
+    subject: CONFIG.emails[templateKey].subject,
+    to: to,
+    name: data.name,
+    status: CONFIG.emails[templateKey].body ? 'ready to send' : 'waiting for the template',
+    at: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
   });
+  save('emails.outbox', outbox);
 }
-$('addCol').onclick = function () {
-  const t = getTable();
-  t.columns.push($('colName').value.trim() || 'Column ' + (t.columns.length + 1));
-  t.rows.forEach(function (row) { row.push(''); });
-  $('colName').value = '';
-  setTable(t); drawTable();
-};
-$('addRow').onclick = function () {
-  const t = getTable();
-  t.rows.push(t.columns.map(function () { return ''; }));
-  save('space.table', t); drawTable();
-};
-$('clearTable').onclick = function () {
-  confirmTap($('clearTable'), 'Clear table', function () { forget('space.table'); setTable(getTable()); drawTable(); });
-};
-
-// The API Astra will use. Each call adds or updates a row by key.
-// TODO next milestone: the same calls go to CONFIG.spaceEndpoint (Edge Function).
-window.MentorSpace = {
-  store: function (key, value, notes) {
-    const t = getTable();
-    const row = t.rows.find(function (r) { return r[0] === key; });
-    if (row) { row[1] = String(value); if (notes !== undefined) row[2] = String(notes); }
-    else {
-      const blank = t.rows.findIndex(function (r) { return r.every(function (c) { return c === ''; }); });
-      const newRow = t.columns.map(function () { return ''; });
-      newRow[0] = key; newRow[1] = String(value); newRow[2] = notes ? String(notes) : '';
-      if (blank >= 0) t.rows[blank] = newRow; else t.rows.push(newRow);
-    }
-    setTable(t); drawTable();
-  },
-  read: function (key) {
-    const row = getTable().rows.find(function (r) { return r[0] === key; });
-    return row ? row[1] : null;
-  },
-  saveArtifact: saveArtifact
-};
 
 // =====================================================================
 // 5. MY TUITION
 // =====================================================================
 function drawTuition() {
   const weeks = Number($('weeksPaid').value);
-  const status = $('jobStatus').selectedIndex;   // 0 no offer, 1 job offered, 2 conditions not met
+  // 0 no offer yet, 1 job offered, 2 conditions not met. Set by the founder.
+  const decision = load('founder.decision', { outcome: 'training', payments: false });
+  const status = decision.outcome === 'offered' ? 1 : decision.outcome === 'not_met' ? 2 : 0;
+  $('jobStatusOut').textContent = ['No offer yet', 'Job offered', 'Conditions not met'][status] + (status === 1 && !decision.payments ? ' (tuition payments not started yet)' : '');
   const weeklyPay = Math.round((CONFIG.salaryCents + CONFIG.tuitionCents) / 52);   // $1,990.38
   const leftForYou = weeklyPay - CONFIG.weeklyTuitionCents;                          // $1,923.08
-  const paid = status !== 1 ? 0 : (weeks === 52 ? CONFIG.tuitionCents : weeks * CONFIG.weeklyTuitionCents);
+  const paid = status !== 1 || !decision.payments ? 0 : (weeks === 52 ? CONFIG.tuitionCents : weeks * CONFIG.weeklyTuitionCents);
   const owed = status === 2 ? 0 : CONFIG.tuitionCents - paid;
 
   $('payTitle').textContent = ['You owe nothing today', 'Your tuition is coming out of payroll', 'Your training was free'][status];
@@ -933,11 +1023,130 @@ function drawTuition() {
   drawPlan();
 }
 $('weeksPaid').oninput = drawTuition;
-$('jobStatus').onchange = drawTuition;
+
+// A student who disagrees with a decision writes to the founder.
+function drawDisputes() {
+  const list = load('bootcamp.disputes', []);
+  $('disputeList').innerHTML = list.map(function (d) {
+    return '<li>' + esc(d.at) + ': ' + esc(d.text) + '<br>' + (d.answer ? 'WebHub Apps answered: ' + esc(d.answer) : 'Waiting for an answer.') + '</li>';
+  }).join('');
+}
+$('disputeSend').onclick = function () {
+  const text = $('disputeText').value.trim();
+  if (!text) { $('disputeMsg').textContent = 'Write your message first.'; return; }
+  const list = load('bootcamp.disputes', []);
+  list.push({ text: text, at: new Date().toLocaleDateString('en-US', { dateStyle: 'medium' }), answer: '' });
+  save('bootcamp.disputes', list);
+  $('disputeText').value = '';
+  $('disputeMsg').textContent = 'Sent. A person at WebHub Apps will answer you here.';
+  drawDisputes();
+};
+
+// =====================================================================
+// 7. APPROVAL PAGE (founder)
+// =====================================================================
+function drawApproval() {
+  // 1. Cohort dates
+  const cohort = load('founder.cohort', { start: '', gap: CONFIG.cohortGap });
+  $('cohortStartIn').value = cohort.start;
+  $('cohortGapIn').value = cohort.gap;
+
+  // 2. Weekly report (Astra writes it from the next milestone)
+  const reports = load('astra.reports', []);
+  $('reportBox').textContent = reports.length ? reports[0].text : 'Astra\'s first report arrives at the end of week 1.';
+
+  drawAstraLog();
+
+  // 3. Announcements waiting
+  const cells = getCells();
+  const waiting = cells.map(function (c, i) { return { c: c, i: i }; }).filter(function (x) { return x.c.status === 'waiting'; });
+  $('waitingList').innerHTML = waiting.length ? waiting.map(function (x) {
+    return '<li data-i="' + x.i + '"><b>' + esc(x.c.topic) + ':</b> <input class="annTitle" type="text" value="' + esc(x.c.title) + '"> ' +
+      '<button data-act="approve">Approve</button> <button data-act="reject">Reject</button></li>';
+  }).join('') : '<li>Nothing is waiting.</li>';
+
+  // 4 to 6. Students (this browser's student, until Milestone 2 adds accounts)
+  const a = load('bootcamp.accepted', null);
+  const saved = load('bootcamp.course', null);
+  const project = load('bootcamp.project', null);
+  const decision = load('founder.decision', { outcome: 'training', payments: false });
+  $('studentTable').innerHTML = '<tr><th>Student</th><th>Progress</th><th>Final project</th><th>Decision</th><th>Tuition</th></tr>' + (a
+    ? '<tr><td>' + esc(a.name) + '<br><small>' + esc(PLAN_NAMES[a.plan] || '') + '</small></td>' +
+      '<td>' + (saved ? saved.done.length : 0) + ' of 12 levels</td>' +
+      '<td>' + (project ? (/^https?:\/\//i.test(project.link) ? '<a href="' + esc(project.link) + '" target="_blank" rel="noopener">Open</a>' : esc(project.link)) + '<br><small>Astra\'s recommendation: ' + (project.review ? esc(project.review) : 'not ready yet') + '</small>' : 'Not presented') + '</td>' +
+      '<td><select id="decisionIn">' +
+        [['training', 'In training'], ['offered', 'Completed: make the job offer'], ['not_met', 'Conditions not met (owes nothing)']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (decision.outcome === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select></td>' +
+      '<td>' + (a.plan === 'standard' && decision.outcome === 'offered'
+        ? (decision.payments ? 'Payments started' : '<button id="startPayments">Start tuition payments</button>')
+        : 'No payroll deduction') + '</td></tr>'
+    : '<tr><td colspan="5">No student has accepted the agreement yet.</td></tr>');
+
+  // 7. Disagreements
+  const disputes = load('bootcamp.disputes', []);
+  $('disputeAdmin').innerHTML = disputes.length ? disputes.map(function (d, i) {
+    return '<li data-i="' + i + '">' + esc(d.at) + ': ' + esc(d.text) + '<br>' +
+      '<input class="answerIn" type="text" placeholder="Your answer" value="' + esc(d.answer) + '"> <button data-act="answer">Send answer</button></li>';
+  }).join('') : '<li>No messages.</li>';
+
+  // Emails
+  const outbox = load('emails.outbox', []);
+  $('outboxList').innerHTML = outbox.length ? outbox.map(function (m) {
+    return '<li>' + esc(m.subject) + ' to ' + esc(m.to) + ', ' + esc(m.at) + ': ' + esc(m.status) + '</li>';
+  }).join('') : '<li>No emails yet.</li>';
+}
+
+$('cohortSave').onclick = function () {
+  const gap = Math.max(1, Math.min(52, Number($('cohortGapIn').value) || CONFIG.cohortGap));
+  save('founder.cohort', { start: $('cohortStartIn').value, gap: gap });
+  $('cohortMsg').textContent = 'Saved. New enrollments use these dates.';
+};
+
+$('waitingList').onclick = function (e) {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const li = e.target.closest('li');
+  const cells = getCells();
+  const cell = cells[Number(li.dataset.i)];
+  cell.title = li.querySelector('.annTitle').value.trim() || cell.title;
+  cell.status = act === 'approve' ? 'posted' : 'rejected';
+  setCells(cells);
+  drawApproval();
+};
+
+$('studentTable').onchange = function (e) {
+  if (e.target.id !== 'decisionIn') return;
+  const decision = load('founder.decision', { outcome: 'training', payments: false });
+  decision.outcome = e.target.value;
+  if (decision.outcome !== 'offered') decision.payments = false;
+  save('founder.decision', decision);
+  drawApproval();
+  drawTuition();
+};
+$('studentTable').onclick = function (e) {
+  if (e.target.id !== 'startPayments') return;
+  const decision = load('founder.decision', { outcome: 'training', payments: false });
+  decision.payments = true;
+  save('founder.decision', decision);
+  drawApproval();
+  drawTuition();
+};
+
+$('disputeAdmin').onclick = function (e) {
+  if (e.target.dataset.act !== 'answer') return;
+  const li = e.target.closest('li');
+  const disputes = load('bootcamp.disputes', []);
+  disputes[Number(li.dataset.i)].answer = li.querySelector('.answerIn').value.trim();
+  save('bootcamp.disputes', disputes);
+  drawApproval();
+  drawDisputes();
+};
 // Developer tool: clears name, plan, progress, Code lab and agreement, but keeps Astra's Mentor Space.
 $('restart').onclick = function () {
   confirmTap($('restart'), 'Reset my progress', function () {
-    ['bootcamp.name', 'bootcamp.plan', 'bootcamp.accepted', 'bootcamp.course', 'bootcamp.lab', 'bootcamp.done'].forEach(forget);
+    ['bootcamp.name', 'bootcamp.plan', 'bootcamp.accepted', 'bootcamp.course', 'bootcamp.lab', 'bootcamp.done',
+     'bootcamp.project', 'bootcamp.disputes', 'founder.decision', 'emails.outbox'].forEach(forget);
     location.reload();
   });
 };
@@ -959,30 +1168,28 @@ function runHealthCheck() {
     'Payments (Stripe): not connected yet',
     'Mentor engine (' + CONFIG.mentorEngine + '): ' + (CONFIG.mentorEndpoint ? 'endpoint set' : 'not connected yet'),
     'Mentor Space server: ' + (CONFIG.spaceEndpoint ? 'endpoint set' : 'not connected yet'),
+    'Emails: ' + load('emails.outbox', []).length + ' queued, none sent (templates and server come next)',
     'Secret keys in this page: none (only the public publishable key, from config.js)'
   ];
   $('healthList').innerHTML = checks.map(function (c) { return '<li>' + c + '</li>'; }).join('');
   checkDatabase();
 }
 
-// Reads the test row from the todos table to prove the database answers.
+// Checks that Supabase answers, by asking its sign-in service whether it is up.
+// (The test table is gone; the app's own tables come in later milestones.)
 function checkDatabase() {
   const line = document.createElement('li');
-  line.textContent = 'Database (Supabase): checking...';
+  line.textContent = 'Supabase: checking...';
   $('healthList').appendChild(line);
-  if (!supabaseClient) {
-    line.textContent = 'Database (Supabase): library did not load';
+  if (!window.APP_CONFIG) {
+    line.textContent = 'Supabase: settings did not load (config.js)';
     return;
   }
-  supabaseClient.from('todos').select('title').limit(1).then(function (result) {
-    if (result.error) {
-      line.textContent = 'Database (Supabase): error, ' + result.error.message;
-    } else if (result.data.length === 0) {
-      line.textContent = 'Database (Supabase): connected, but the todos table is empty';
-    } else {
-      line.textContent = 'Database (Supabase): connected. Test row says "' + result.data[0].title + '"';
-    }
-  });
+  fetch(APP_CONFIG.supabaseUrl + '/auth/v1/health', { headers: { apikey: APP_CONFIG.supabasePublishableKey } })
+    .then(function (response) {
+      line.textContent = response.ok ? 'Supabase: reachable' : 'Supabase: answered with error ' + response.status;
+    })
+    .catch(function () { line.textContent = 'Supabase: could not reach it'; });
 }
 
 // =====================================================================
@@ -994,9 +1201,9 @@ showStep();
 drawPlan();
 drawClassroom();
 drawLab();
-setTable(getTable());
-drawTable();
-drawArtifacts();
+drawCells();
+drawAstraLog();
+drawDisputes();
 drawTuition();
 </script>
 </body>

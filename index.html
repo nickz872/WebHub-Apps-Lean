@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebHub Apps Bootcamp – Bare Skeleton</title>
+<meta name="claude:search" content="A plain, unstyled skeleton of a production web development bootcamp app. It has a sign-in screen, a five-step onboarding wizard with a choice between a payroll plan and a $500 introductory offer, the job terms, a classroom with a simulated screen of eight technology buttons, an 18-week cohort calendar, a mentor chat, a Code lab that runs pasted HTML, a Mentor Space with saved artifacts and a table that grows by itself, a tuition tracker and a system check. Also called a wireframe or Milestone 1 build.">
+<meta name="description" content="WebHub Apps Bootcamp: learn to build software with AI in 18 weeks. Built by the WebHub Apps team.">
+<meta name="author" content="WebHub Apps team">
+<!--
+  WebHub Apps Bootcamp
+  Milestone 2: Supabase connected (sign-in by email link + database).
+  Plain HTML on purpose. No styling yet. Only the public publishable key
+  is used, from config.js. No secret keys ever go in this page.
+  Built by the WebHub Apps team.
+
+  Skeleton for the production application (not a demo).
+
+  Two ways to pay for the training:
+    A. Standard plan: $3,500.00, from payroll only once a job is offered
+       ($100,000 salary + $3,500 tuition) / 52 weeks = $1,990.38 weekly pay before taxes
+       Tuition each week: $67.30 (51 weeks) + last week $67.70 = $3,500.00
+       Left each week before taxes: $1,923.08
+    B. Introductory offer: $500.00, paid in 2 weekly installments of $250.00.
+       Available when the student signs and accepts the agreement.
+       Hired 30 days after joining (CONFIG.introHireDays). Once hired, nothing is deducted from payroll.
+
+  Job at WebHub Apps (CONFIG.job): $100,000 a year plus benefits, 3 (max 4) days a week,
+  11:00 AM to 5:00 PM, 1-hour lunch + two 15-minute breaks, paid holidays and vacation
+  from the first year, polo shirt provided, hiring bonus $250/week for the first 6 weeks.
+
+  Screens in this file:
+    0. Header and navigation
+    S. Sign in (magic link)
+    1. Onboarding wizard (5 steps, with plan choice)
+    2. Classroom (12 levels, simulated screen with 8 technologies, checkpoint,
+       cohort calendar, mentor chat with Astra .3, milestones)
+    3. Code lab (paste code, run it live)
+    4. Mentor Space (Astra's artifacts + her self-growing table)
+    5. My tuition
+    6. System check (health pipe) + developer tools (remove before launch)
+-->
+<style>
+  /* Only what the skeleton needs to work. Real styling comes in the last milestone. */
+  [hidden] { display: none !important; }
+  body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 12px; line-height: 1.5; }
+  section.screen { border-top: 2px solid #999; margin-top: 16px; padding-top: 8px; }
+  .box { border: 1px dashed #999; padding: 8px; margin: 8px 0; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #999; padding: 4px; min-width: 80px; }
+  td[contenteditable] { background: #fffbe6; }
+  iframe { width: 100%; height: 260px; border: 1px solid #999; background: #fff; }
+  textarea { width: 100%; }
+  pre { background: #eee; padding: 8px; white-space: pre-wrap; }
+  .todo { color: #a00; }
+</style>
+</head>
+<body>
+
+<!-- ================= 0. HEADER AND NAVIGATION ================= -->
+<header>
+  <h1>WebHub Apps Bootcamp</h1>
+  <p class="todo">Sign-in and the database are connected. Payments, payroll and the mentor connect in later milestones.</p>
+  <nav>
+    <button data-go="signin">Sign in</button>
+    <button data-go="wizard">Enroll</button>
+    <button data-go="classroom">Classroom</button>
+    <button data-go="lab">Code lab</button>
+    <button data-go="space">Mentor Space</button>
+    <button data-go="tuition">My tuition</button>
+    <button data-go="health">System check</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= S. SIGN IN ================= -->
+<section class="screen" id="signin" hidden>
+  <h2>Sign in</h2>
+  <p>We'll email you a link. Tap it to sign in, no password needed.</p>
+  <div id="signedIn" hidden>
+    <p>Signed in as <b id="userEmail"></b></p>
+    <button id="signOut">Sign out</button>
+  </div>
+  <form id="signinForm">
+    <label>Email <input id="signinEmail" type="email" autocomplete="email"></label>
+    <button type="submit">Email me a sign-in link</button>
+  </form>
+  <p id="signinMsg"></p>
+  <p class="todo">TODO next milestone: student and admin roles.</p>
+</section>
+
+<!-- ================= 1. ONBOARDING WIZARD ================= -->
+<section class="screen" id="wizard">
+  <h2>Onboarding</h2>
+  <p>Step <span id="stepNum">1</span> of 5</p>
+
+  <!-- Step 1: Welcome -->
+  <div class="step" data-step="1">
+    <h3>From using a phone to building software with AI</h3>
+    <p>One method and one set of tools, explained at 12 levels. You start where you are today and finish as a full stack AI software developer engineer.</p>
+    <label>What should we call you? <input id="studentName" type="text"></label>
+  </div>
+
+  <!-- Step 2: Tuition -->
+  <div class="step" data-step="2" hidden>
+    <h3>Choose how to pay for your training</h3>
+    <p>Tuition covers all 12 levels. The bootcamp runs 18 weeks: one week each for levels 1 to 6, then two weeks each for levels 7 to 12. If you need more time, you can repeat a level with the next cohort. After you successfully complete it, a job is guaranteed.</p>
+    <label><input type="radio" name="plan" value="intro"> <b>Introductory offer: $500.</b> Paid in 2 weekly installments of $250. Once you're hired, nothing is deducted from your payroll. <span id="introWindow"></span></label><br>
+    <label><input type="radio" name="plan" value="standard"> <b>Standard plan: $3,500.</b> You pay nothing today and nothing while you study. Tuition comes out of your payroll only once a job is offered.</label>
+    <p class="todo">TODO Milestone 7: the introductory offer is paid with Stripe (2 weekly charges).</p>
+  </div>
+
+  <!-- Step 3: Weekly payments -->
+  <div class="step" data-step="3" hidden>
+    <h3>How your tuition is paid</h3>
+    <div class="planIntro">
+      <h4>Introductory offer</h4>
+      <table>
+        <tr><td>Week 1 installment</td><td>$250.00</td></tr>
+        <tr><td>Week 2 installment</td><td>$250.00</td></tr>
+        <tr><td>Total</td><td>$500.00</td></tr>
+        <tr><td>Deducted from your payroll once hired</td><td>$0.00</td></tr>
+      </table>
+    </div>
+    <div class="planStandard">
+    <h4>Standard plan</h4>
+    <p>Your tuition is added on top of a $100,000 salary, then split into 52 weekly payments.</p>
+    <table>
+      <tr><td>Yearly salary</td><td>$100,000</td></tr>
+      <tr><td>Plus tuition</td><td>$3,500</td></tr>
+      <tr><td>Divided by</td><td>52 weeks</td></tr>
+      <tr><td>Weekly pay before taxes</td><td>$1,990.38</td></tr>
+      <tr><td>Tuition debited each week</td><td>$67.30</td></tr>
+      <tr><td>Left for you each week, before taxes</td><td>$1,923.08</td></tr>
+    </table>
+    <p>The last tuition debit is $67.70, so the total comes to exactly $3,500. After week 52, tuition is paid in full.</p>
+    </div>
+  </div>
+
+  <!-- Step 4: Outcomes -->
+  <div class="step" data-step="4" hidden>
+    <h3>What you owe in each situation</h3>
+    <div class="planIntro">
+      <h4>Introductory offer</h4>
+      <p>You pay $500 in 2 weekly installments of $250. You're hired <span class="hireDays">30</span> days after joining, and nothing is deducted from your payroll.</p>
+      <!-- TODO: confirm with Nick what happens to the $500 if a student doesn't finish or isn't hired. -->
+    </div>
+    <div class="jobTerms box"></div>
+    <div class="planStandard">
+    <h4>Standard plan: if the conditions are not met, training is free</h4>
+    <ul>
+      <li>I finish and a job is offered: $3,500, paid through payroll over 52 weeks, starting with the job.</li>
+      <li>I finish and no job is offered: $0. The training is free. You have no financial liability to WebHub Apps.</li>
+      <li>I don't finish the bootcamp: $0. The conditions were not met, so nothing is owed.</li>
+    </ul>
+    </div>
+  </div>
+
+  <!-- Step 5: Agreement -->
+  <div class="step" data-step="5" hidden>
+    <h3>Your agreement</h3>
+    <p>Check each line to show you understand it.</p>
+    <p>Your plan: <b id="planOut">not chosen yet</b></p>
+    <div id="agreeLines"></div>
+    <div class="jobTerms box"></div>
+    <label>Type your full name to accept <input id="acceptName" type="text"></label>
+    <!-- TODO before launch: final agreement text reviewed by a lawyer. -->
+    <!-- TODO Milestone 2: save acceptance to Supabase after sign-in. -->
+  </div>
+
+  <p>
+    <button id="wizBack">Back</button>
+    <button id="wizNext">Next</button>
+  </p>
+  <p id="wizMsg" class="todo"></p>
+</section>
+
+<!-- ================= 2. CLASSROOM ================= -->
+<section class="screen" id="classroom" hidden>
+  <h2>Your classroom</h2>
+  <p>Hi <span class="nameOut">student</span>. <span id="progress">0 of 12 levels complete.</span></p>
+
+  <h3>Levels</h3>
+  <div id="levelList"></div>
+
+  <h3 id="levelTitle">Level 1</h3>
+
+  <!-- The simulated screen: one button per technology, then the checkpoint -->
+  <div class="box" id="screenBox">
+    <div id="techList"></div>
+
+    <div id="lessonBox">
+      <h4 id="lessonTitle">HTML at level 1</h4>
+      <p id="stepN">Step 1 of 9</p>
+      <p id="lessonText">Lesson text goes here.</p>
+      <pre id="lessonCode">Example code goes here.</pre>
+      <p class="todo">TODO next milestone: Astra .3 writes this lesson for the student's level, typed out on the screen.</p>
+    </div>
+
+    <div id="checkBox" hidden>
+      <h4>Checkpoint</h4>
+      <p>Last step of this level</p>
+      <p id="checkQ">Checkpoint question goes here.</p>
+      <button class="answer" data-right="1">Answer A (right)</button>
+      <button class="answer">Answer B</button>
+      <button class="answer">Answer C</button>
+      <p id="checkFeedback"></p>
+    </div>
+  </div>
+  <p>
+    <button id="prevStep">Back</button>
+    <button id="nextStep">Next</button>
+    <button id="simpler">Explain it simpler</button>
+  </p>
+
+  <!-- Cohort calendar -->
+  <div class="box">
+    <h3 id="cohortTitle">Week 1 of 18</h3>
+    <p id="cohortText">Cohort dates go here.</p>
+    <button id="repeatLevel">Repeat this level with the next cohort</button>
+  </div>
+
+  <h3>What you build at this level</h3>
+  <p id="buildText">Project for this level goes here.</p>
+
+  <h3>The method at this level</h3>
+  <p id="methodText">The method for this level goes here.</p>
+
+  <!-- Mentor chat (hidden during the checkpoint) -->
+  <div id="tutor">
+    <h3>Ask your mentor, <span class="mentorName">Astra .3</span></h3>
+    <p>Engine: <span class="mentorEngine"></span></p>
+    <div id="chatLog"></div>
+    <p>
+      <button class="quickAsk">Give me an example</button>
+      <button class="quickAsk">Why does this matter?</button>
+      <button class="quickAsk">What comes next?</button>
+    </p>
+    <form id="chatForm">
+      <label>Your question <input id="chatInput" type="text"></label>
+      <button type="submit">Ask</button>
+    </form>
+    <p class="todo">TODO next milestone: send the question to a server function that calls OpenAI. The key stays on the server, never in this page.</p>
+  </div>
+
+  <h3>The 10 milestones of Bare Skeleton Linear Development</h3>
+  <ol id="milestoneList"></ol>
+</section>
+
+<!-- ================= 3. CODE LAB ================= -->
+<section class="screen" id="lab" hidden>
+  <h2>Code lab</h2>
+  <p>Paste your code, tap Run and see it live.</p>
+  <p>
+    <button class="kind" data-kind="react">React</button>
+    <button class="kind" data-kind="html">HTML, CSS and JS</button>
+    (now: <span id="kindOut">React</span>)
+  </p>
+  <label>Your code <textarea id="labCode" rows="10" spellcheck="false"></textarea></label>
+  <p>
+    <button id="labRun">Run</button>
+    <button id="labClear">Clear</button>
+    <button id="labUndo" hidden>Bring my code back</button>
+  </p>
+  <p id="labMsg">Tap Run to see your code live.</p>
+  <h3>Live screen</h3>
+  <!-- allow-scripts lets pasted code run, but only inside this frame. -->
+  <iframe id="live" sandbox="allow-scripts allow-forms" title="Live result of your code"></iframe>
+  <h3>Start from an example</h3>
+  <div id="samples"></div>
+  <p>Code runs only on this device, so don't paste passwords or keys.</p>
+  <p class="todo">TODO next milestone: load the React compiler (TypeScript from cdnjs) so React code runs here. HTML runs already.</p>
+</section>
+
+<!-- ================= 4. MENTOR SPACE ================= -->
+<section class="screen" id="space" hidden>
+  <h2>Mentor Space</h2>
+  <p>Astra's own workspace. She builds artifacts here and stores what she needs in her table.</p>
+
+  <h3>Artifacts</h3>
+  <ul id="artifactList"></ul>
+  <label>Artifact name <input id="artName" type="text"></label>
+  <label>Artifact HTML <textarea id="artCode" rows="6"></textarea></label>
+  <button id="artSave">Save artifact</button>
+  <button id="artPreviewBtn">Preview</button>
+  <!-- sandbox="" keeps an artifact from running scripts or touching this page. -->
+  <iframe id="artPreview" sandbox="" title="Artifact preview"></iframe>
+
+  <h3>Astra's table</h3>
+  <p>The table grows by itself: type in the last row and a new empty row appears. Saved in this browser for now.</p>
+  <label>New column name <input id="colName" type="text"></label>
+  <button id="addCol">Add column</button>
+  <button id="addRow">Add row</button>
+  <button id="clearTable">Clear table</button>
+  <table id="spaceTable"></table>
+  <p class="todo">TODO next milestone: move this table to Supabase through an Edge Function, so Astra can read and write it from the server.</p>
+</section>
+
+<!-- ================= 5. MY TUITION ================= -->
+<section class="screen" id="tuition" hidden>
+  <h2>My tuition</h2>
+  <p>Your plan: <b id="planOut2">not chosen yet</b></p>
+
+  <div class="planIntro">
+    <h3>Introductory offer: $500</h3>
+    <table>
+      <tr><th>Installment</th><th>Amount</th><th>Due</th><th>Status</th></tr>
+      <tr><td>1</td><td>$250.00</td><td>At enrollment</td><td id="inst1">Not paid</td></tr>
+      <tr><td>2</td><td>$250.00</td><td>One week later</td><td id="inst2">Not paid</td></tr>
+    </table>
+    <button id="payInstallment" disabled>Pay next installment</button>
+    <p>You're hired <span class="hireDays">30</span> days after joining. Once you're hired, nothing is deducted from your payroll.</p>
+    <p class="todo">TODO Milestone 7: Stripe takes the 2 weekly payments and marks each one paid.</p>
+  </div>
+
+  <div class="planStandard">
+  <h3 id="payTitle">You owe nothing today</h3>
+  <p id="payText"></p>
+  <p>Job status:
+    <select id="jobStatus">
+      <option>No offer yet</option>
+      <option>Job offered</option>
+      <option>Conditions not met</option>
+    </select>
+  </p>
+  <p>Tuition paid: <span id="paid">$0.00</span></p>
+  <p>Tuition left: <span id="left">$3,500.00</span></p>
+  <label>Weeks paid (0 to 52) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
+  <p>Week <span id="weeksOut">12</span> of 52</p>
+  <p class="todo">TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls.</p>
+  </div>
+
+  <div class="jobTerms box"></div>
+
+  <h3>Agreement</h3>
+  <p id="agreementOut">Not accepted yet.</p>
+</section>
+
+<!-- ================= 6. SYSTEM CHECK (HEALTH PIPE) ================= -->
+<section class="screen" id="health" hidden>
+  <h2>System check</h2>
+  <ul id="healthList"></ul>
+  <h3>Developer tools (remove before launch)</h3>
+  <button id="jumpWeek">Jump to the next level's date</button>
+  <button id="restart">Reset my progress</button> (keeps Astra's Mentor Space)
+</section>
+
+</main>
+
+<footer>
+  <p>Built by the WebHub Apps team.</p>
+</footer>
+
+<!-- Supabase: the JavaScript library, then this app's public settings. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+
+<script>
+// =====================================================================
+// CONFIG: the one place to change names and settings.
+// No API keys ever go in this file.
+// =====================================================================
+const CONFIG = {
+  mentorName: 'Astra .3',
+  // Placeholder: the engine name as Nick wrote it. Confirm the exact
+  // OpenAI model id in the next milestone and put it on the server.
+  mentorEngine: 'OpenAI api 6.3 sol',
+  mentorEndpoint: null,            // TODO next milestone, e.g. '/api/mentor'
+  spaceEndpoint: null,             // TODO next milestone, e.g. Supabase Edge Function
+
+  // Money, in cents so the math stays exact.
+  tuitionCents: 350000,            // $3,500.00
+  salaryCents: 10000000,           // $100,000.00 a year
+  weeklyTuitionCents: 6730,        // $67.30 for weeks 1 to 51
+  lastTuitionCents: 6770,          // $67.70 in week 52, so the total is exactly $3,500
+
+  // Introductory offer: $500 in 2 weekly installments, nothing from payroll once hired.
+  introCents: 50000,               // $500.00
+  introInstallments: 2,
+  introInstallmentCents: 25000,    // $250.00 each, one week apart
+  introHireDays: 30,               // hired this many days after joining (confirmed by Nick: 30)
+
+  // The job at WebHub Apps. Shown in enrollment, the agreement and My tuition.
+  job: [
+    'Salary: $100,000 a year plus benefits.',
+    'Schedule: 3 days a week, 4 at most, from 11:00 AM to 5:00 PM.',
+    'Breaks: a 1-hour lunch and two 15-minute breaks each day.',
+    'Paid holidays and paid vacation starting in your first year.',
+    'A WebHub Apps polo shirt, provided by us.',
+    'Hiring bonus: $250 a week for your first 6 weeks ($1,500 in all).'
+  ],
+
+  // Cohort calendar: 18 weeks. Levels 1 to 6 last one week, 7 to 12 last two.
+  // opens says how many weeks after the cohort start each level opens.
+  totalWeeks: 18,
+  opens: [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16],
+  cohortGap: 4,                    // a new cohort starts every 4 weeks (adjust when the schedule is set)
+
+  levels: [
+    'Welcome to the web', 'How an app works', 'Building a page', 'Making it respond',
+    'Thinking in components', 'A complete small app', 'Designing the data', 'Keeping data safe',
+    'Charging customers', 'Adding intelligence', 'Running in production',
+    'Full stack AI software developer engineer'
+  ],
+  // The buttons on top of the simulated screen, in teaching order.
+  tech: ['HTML', 'CSS', 'JS', 'GitHub', 'Vercel', 'Stripe', 'Supabase', 'AI'],
+  milestones: [
+    'Pure skeleton, zero-key build and health pipe',
+    'Authentication, roles and multi-tenant foundation',
+    'Core data model and primary input',
+    'Core engine and business workflow',
+    'Complete end-to-end loop with mock adapters',
+    'Live external integrations and automation',
+    'SaaS pricing, entitlements and Stripe billing',
+    'Advanced capabilities, operations and resilience',
+    'Security hardening, compliance, auditability and SEO',
+    'UI/UX polish, responsive ergonomics and production launch'
+  ]
+};
+
+// Small helper: find an element by id.
+function $(id) { return document.getElementById(id); }
+
+// Small helper: show cents as dollars, like $1,990.38.
+function money(cents) {
+  return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Small helpers: read and write saved data in this browser.
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage not available: keep going */ }
+}
+function forget(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+// Asks for a second tap instead of a pop-up (pop-ups are blocked in some viewers).
+function confirmTap(btn, label, action) {
+  if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; action(); return; }
+  btn.dataset.armed = '1';
+  btn.textContent = 'Tap again to confirm';
+  setTimeout(function () { delete btn.dataset.armed; btn.textContent = label; }, 4000);
+}
+
+// =====================================================================
+// NAVIGATION: show one screen at a time.
+// =====================================================================
+function show(screenId) {
+  document.querySelectorAll('section.screen').forEach(function (s) {
+    s.hidden = (s.id !== screenId);
+  });
+  if (screenId === 'health') runHealthCheck();
+  if (screenId === 'tuition') drawTuition();
+  if (screenId === 'classroom') drawClassroom();
+}
+
+// =====================================================================
+// SUPABASE: one connection for the whole page.
+// The URL and publishable key come from config.js. Both are public.
+// =====================================================================
+const supabaseClient = (window.supabase && window.APP_CONFIG)
+  ? window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabasePublishableKey)
+  : null;
+
+// =====================================================================
+// SIGN IN: Supabase emails a link. Tapping it brings the student back
+// here signed in. No password.
+// =====================================================================
+let currentUser = null;
+
+$('signinForm').onsubmit = async function (e) {
+  e.preventDefault();
+  const email = $('signinEmail').value.trim();
+  if (!supabaseClient) {
+    $('signinMsg').textContent = 'Supabase did not load. Check your internet connection and reload the page.';
+    return;
+  }
+  if (!email) {
+    $('signinMsg').textContent = 'Type your email first.';
+    return;
+  }
+  $('signinMsg').textContent = 'Sending your link...';
+  const { error } = await supabaseClient.auth.signInWithOtp({
+    email: email,
+    // Come back to this same page after tapping the link.
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  $('signinMsg').textContent = error
+    ? 'Could not send the link: ' + error.message
+    : 'Check your email and tap the link to sign in.';
+};
+
+$('signOut').onclick = async function () {
+  await supabaseClient.auth.signOut();
+  $('signinMsg').textContent = 'You are signed out.';
+};
+
+function drawSignIn() {
+  $('signinForm').hidden = !!currentUser;
+  $('signedIn').hidden = !currentUser;
+  $('userEmail').textContent = currentUser ? currentUser.email : '';
+}
+
+// Runs when the page opens, after the email link, and on sign-out.
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(function (event, session) {
+    currentUser = session ? session.user : null;
+    drawSignIn();
+  });
+}
+
+// =====================================================================
+// PLAN: 'intro' ($500 in 2 weekly installments) or 'standard' ($3,500 from payroll)
+// =====================================================================
+const PLAN_NAMES = { intro: 'Introductory offer, $500', standard: 'Standard plan, $3,500' };
+function getPlan() { return load('bootcamp.plan', null); }
+function agreementLines(plan) {
+  const common = 'A job is guaranteed after I successfully complete the bootcamp.';
+  if (plan === 'intro') return [
+    'Tuition for the bootcamp under the introductory offer is $500.',
+    'I pay it in 2 weekly installments of $250.',
+    'I am hired ' + CONFIG.introHireDays + ' days after joining, at $100,000 a year plus benefits.',
+    'Once I am hired, nothing is deducted from my payroll.'
+  ];
+  return [
+    'Tuition for the bootcamp is $3,500.',
+    common,
+    'Tuition is debited from my payroll only if a job is offered: ($100,000 a year + $3,500 tuition) ÷ 52 weekly payments.',
+    'If the conditions are not met, my training is free and I have no financial liability to WebHub Apps.'
+  ];
+}
+function drawPlan() {
+  const plan = getPlan();
+  document.querySelectorAll('input[name=plan]').forEach(function (r) { r.checked = (r.value === plan); });
+  // Show only the parts for the chosen plan (both while nothing is chosen).
+  document.querySelectorAll('.planIntro').forEach(function (el) { el.hidden = plan === 'standard'; });
+  document.querySelectorAll('.planStandard').forEach(function (el) { el.hidden = plan === 'intro'; });
+  ['planOut', 'planOut2'].forEach(function (id) { $(id).textContent = plan ? PLAN_NAMES[plan] : 'not chosen yet'; });
+  $('agreeLines').innerHTML = agreementLines(plan).map(function (line) {
+    return '<label><input type="checkbox" class="agree"> ' + line + '</label><br>';
+  }).join('');
+}
+document.querySelectorAll('input[name=plan]').forEach(function (r) {
+  r.onchange = function () { save('bootcamp.plan', r.value); drawPlan(); };
+});
+document.querySelectorAll('.hireDays').forEach(function (el) { el.textContent = CONFIG.introHireDays; });
+$('introWindow').textContent = 'Available when you sign and accept the agreement. You are hired ' + CONFIG.introHireDays + ' days after joining.';
+// Job terms, drawn into every .jobTerms box.
+document.querySelectorAll('.jobTerms').forEach(function (box) {
+  box.innerHTML = '<h4>Your job at WebHub Apps</h4><ul>' +
+    CONFIG.job.map(function (line) { return '<li>' + line + '</li>'; }).join('') + '</ul>';
+});
+document.querySelectorAll('[data-go]').forEach(function (btn) {
+  btn.onclick = function () { show(btn.dataset.go); };
+});
+
+// =====================================================================
+// 1. WIZARD
+// =====================================================================
+let step = 1;
+function showStep() {
+  document.querySelectorAll('.step').forEach(function (s) {
+    s.hidden = (Number(s.dataset.step) !== step);
+  });
+  $('stepNum').textContent = step;
+  $('wizBack').disabled = (step === 1);
+  $('wizNext').textContent = (step === 5) ? 'Accept and enter the classroom' : 'Next';
+}
+$('wizBack').onclick = function () { if (step > 1) { step--; showStep(); } };
+$('wizNext').onclick = function () {
+  if (step === 2 && !getPlan()) { $('wizMsg').textContent = 'Choose how you want to pay to continue.'; return; }
+  $('wizMsg').textContent = '';
+  if (step < 5) { step++; showStep(); return; }
+  // Last step: every box checked and a name typed.
+  const allChecked = [...document.querySelectorAll('.agree')].every(function (b) { return b.checked; });
+  const name = $('acceptName').value.trim();
+  if (!allChecked || !name) { $('wizMsg').textContent = 'Check every line and type your full name.'; return; }
+  $('wizMsg').textContent = '';
+  save('bootcamp.accepted', { name: name, plan: getPlan(), at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }) });
+  // Accepting starts a new cohort on the next Monday.
+  course = freshCourse();
+  saveCourse();
+  show('classroom');
+};
+$('studentName').oninput = function () {
+  save('bootcamp.name', $('studentName').value);
+  showName();
+};
+function showName() {
+  const n = load('bootcamp.name', '') || 'student';
+  document.querySelectorAll('.nameOut').forEach(function (el) { el.textContent = n; });
+}
+
+// =====================================================================
+// 2. CLASSROOM
+// =====================================================================
+const CHECKPOINT = CONFIG.tech.length;   // the step after the last technology
+
+// Everything about the student's place in the course, saved together.
+function nextMonday() {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+  return d.toDateString();
+}
+function freshCourse() {
+  return { start: nextMonday(), week: 0, level: 0, step: 0, done: [], repeating: -1, simpler: false };
+}
+let course = load('bootcamp.course', null) || freshCourse();
+function saveCourse() { save('bootcamp.course', course); }
+
+// The date a level opens, like "Monday, January 4".
+function opensOn(i) {
+  const d = new Date(course.start);
+  d.setDate(d.getDate() + CONFIG.opens[i] * 7);
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+// A level is open when its week has come AND every level before it is complete.
+// A level being repeated stays open for practice while the student waits.
+function isOpen(i) {
+  const weekHasCome = CONFIG.opens[i] <= course.week || i <= course.repeating;
+  for (let k = 0; k < i; k++) { if (!course.done.includes(k)) return false; }
+  return weekHasCome;
+}
+
+function drawClassroom() {
+  const lv = course.level;
+  const n = course.done.length;
+  const atCheckpoint = course.step === CHECKPOINT;
+  const passed = course.done.includes(lv);
+
+  $('progress').textContent = n === 12 ? 'All 12 levels complete. Open My tuition to see what happens next.' : n + ' of 12 levels complete.';
+
+  // Levels
+  $('levelList').innerHTML = CONFIG.levels.map(function (title, i) {
+    const open = isOpen(i);
+    const label = (i + 1) + (course.done.includes(i) ? ' (complete)' : '') + (open ? '' : ' (opens ' + opensOn(i) + ')');
+    return '<button data-level="' + i + '"' + (open ? '' : ' disabled') + '>' + label + '</button>';
+  }).join(' ');
+  $('levelTitle').textContent = 'Level ' + (lv + 1) + ': ' + CONFIG.levels[lv];
+
+  // Simulated screen: technology buttons
+  $('techList').innerHTML = CONFIG.tech.map(function (t, i) {
+    return '<button data-step="' + i + '">' + t + (i === course.step ? ' (on screen)' : '') + '</button>';
+  }).join(' ');
+
+  // Lesson or checkpoint
+  $('lessonBox').hidden = atCheckpoint;
+  $('checkBox').hidden = !atCheckpoint;
+  $('tutor').hidden = atCheckpoint;
+  if (!atCheckpoint) {
+    const tech = CONFIG.tech[course.step];
+    const shownLevel = (course.simpler && lv > 0) ? lv - 1 : lv;
+    $('lessonTitle').textContent = tech + (shownLevel < lv ? ', the simpler version' : ' at level ' + (lv + 1));
+    $('stepN').textContent = 'Step ' + (course.step + 1) + ' of ' + (CHECKPOINT + 1);
+    $('lessonText').textContent = 'Lesson: ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
+    $('lessonCode').textContent = 'Example code for ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
+  }
+  $('checkQ').textContent = 'Checkpoint question for level ' + (lv + 1) + ' goes here.';
+  $('checkFeedback').textContent = passed ? 'Correct.' + (lv < 11 && !isOpen(lv + 1) ? ' Level ' + (lv + 2) + ' opens on ' + opensOn(lv + 1) + '.' : '') : '';
+
+  // Step buttons
+  $('prevStep').disabled = course.step === 0;
+  $('nextStep').hidden = atCheckpoint && !(passed && (lv === 11 || isOpen(lv + 1)));
+  $('nextStep').textContent = atCheckpoint ? (lv < 11 ? 'Start level ' + (lv + 2) : 'See my tuition')
+    : course.step === CHECKPOINT - 1 ? 'Take the checkpoint' : 'Next: ' + CONFIG.tech[course.step + 1];
+  $('simpler').hidden = atCheckpoint || lv === 0;
+  $('simpler').textContent = course.simpler ? 'Back to my level' : 'Explain it simpler';
+
+  // Cohort calendar
+  const waiting = course.week < CONFIG.opens[lv];
+  const nextOpens = CONFIG.opens.findIndex(function (w) { return w > course.week; });
+  $('cohortTitle').textContent = course.week < 0 ? 'Your next cohort starts ' + opensOn(0) : 'Week ' + (course.week + 1) + ' of ' + CONFIG.totalWeeks;
+  $('cohortText').textContent = waiting
+    ? 'You are repeating level ' + (lv + 1) + ' with the next cohort. It begins again on ' + opensOn(lv) + '. You can practice here until then.'
+    : (course.repeating < 0 ? 'Your cohort starts ' : 'Your new cohort starts ') + opensOn(0) + '. ' +
+      (nextOpens > 0 ? 'Level ' + (nextOpens + 1) + ' opens ' + opensOn(nextOpens) + ', once you complete the levels before it.' : 'Every level has opened.');
+  $('repeatLevel').hidden = waiting || course.done.includes(lv + 1);
+  $('jumpWeek').disabled = nextOpens < 0;
+
+  $('buildText').textContent = 'Project for level ' + (lv + 1) + ' goes here.';
+  $('methodText').textContent = 'The method at level ' + (lv + 1) + ' goes here.';
+}
+
+$('levelList').onclick = function (e) {
+  const b = e.target.closest('[data-level]');
+  if (b) { course.level = Number(b.dataset.level); course.step = 0; saveCourse(); drawClassroom(); }
+};
+$('techList').onclick = function (e) {
+  const b = e.target.closest('[data-step]');
+  if (b) { course.step = Number(b.dataset.step); saveCourse(); drawClassroom(); }
+};
+$('prevStep').onclick = function () { course.step = Math.max(0, course.step - 1); saveCourse(); drawClassroom(); };
+$('nextStep').onclick = function () {
+  if (course.step < CHECKPOINT) { course.step++; }
+  else if (course.level < 11) { course.level++; course.step = 0; course.simpler = false; }
+  else { show('tuition'); return; }
+  saveCourse(); drawClassroom();
+};
+$('simpler').onclick = function () { course.simpler = !course.simpler; saveCourse(); drawClassroom(); };
+document.querySelectorAll('.answer').forEach(function (b) {
+  b.onclick = function () {
+    if (b.dataset.right) {
+      if (!course.done.includes(course.level)) course.done.push(course.level);
+      saveCourse(); drawClassroom();
+    } else {
+      $('checkFeedback').textContent = 'Not quite. Read the lesson again and try another answer.';
+    }
+  };
+});
+$('jumpWeek').onclick = function () {
+  const next = CONFIG.opens.find(function (w) { return w > course.week; });
+  if (next !== undefined) course.week = next;
+  saveCourse(); drawClassroom();
+};
+// Join the next cohort: earlier levels stay complete, this level starts over.
+$('repeatLevel').onclick = function () {
+  course.week -= CONFIG.cohortGap;
+  course.repeating = course.level;
+  course.done = course.done.filter(function (i) { return i < course.level; });
+  course.step = 0;
+  saveCourse(); drawClassroom();
+};
+$('milestoneList').innerHTML = CONFIG.milestones.map(function (m) { return '<li>' + m + '</li>'; }).join('');
+
+// ---- Mentor chat ----
+document.querySelectorAll('.mentorName').forEach(function (el) { el.textContent = CONFIG.mentorName; });
+document.querySelectorAll('.mentorEngine').forEach(function (el) { el.textContent = CONFIG.mentorEngine + ' (not connected yet)'; });
+
+function addChat(who, text) {
+  const p = document.createElement('p');
+  p.textContent = who + ': ' + text;   // textContent keeps typed text as plain text
+  $('chatLog').appendChild(p);
+}
+function askMentor(question) {
+  addChat('You', question);
+  // TODO next milestone:
+  // fetch(CONFIG.mentorEndpoint, { method: 'POST', body: JSON.stringify({ question, level: course.level, tech: course.step }) })
+  addChat(CONFIG.mentorName, 'I will answer here once the server connects me to ' + CONFIG.mentorEngine + '.');
+}
+$('chatForm').onsubmit = function (e) {
+  e.preventDefault();
+  const q = $('chatInput').value.trim();
+  if (q) { askMentor(q); $('chatInput').value = ''; }
+};
+document.querySelectorAll('.quickAsk').forEach(function (b) {
+  b.onclick = function () { askMentor(b.textContent); };
+});
+
+// =====================================================================
+// 3. CODE LAB
+// =====================================================================
+const SAMPLES = {
+  react: [
+    ['Order button', "import { useState } from 'react';\n\nexport default function Order() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Breads in your bag: {count}\n    </button>\n  );\n}"]
+  ],
+  html: [
+    ['My first page', '<h1>My bakery</h1>\n<p id="message">Fresh bread every morning.</p>\n<button id="order">Order</button>\n\n<style>\n  h1 { color: purple; }\n</style>\n\n<script>\n  document.getElementById("order").onclick = function () {\n    document.getElementById("message").textContent = "Thank you!";\n  };\n<\/script>']
+  ]
+};
+const KIND_NAMES = { react: 'React', html: 'HTML, CSS and JS' };
+let lab = load('bootcamp.lab', { kind: 'react', code: {} });
+let labUndo = null;
+
+function drawLab() {
+  if (lab.code[lab.kind] === undefined) lab.code[lab.kind] = SAMPLES[lab.kind][0][1];
+  $('kindOut').textContent = KIND_NAMES[lab.kind];
+  $('samples').innerHTML = SAMPLES[lab.kind].map(function (s, i) {
+    return '<button data-sample="' + i + '">' + s[0] + '</button>';
+  }).join(' ');
+  if ($('labCode').value !== lab.code[lab.kind]) $('labCode').value = lab.code[lab.kind];
+  $('labUndo').hidden = !labUndo || labUndo.kind !== lab.kind;
+  save('bootcamp.lab', lab);
+}
+function setLabCode(code) {
+  labUndo = { kind: lab.kind, code: lab.code[lab.kind] };
+  lab.code[lab.kind] = code;
+  drawLab();
+}
+function runLab() {
+  const code = lab.code[lab.kind].trim();
+  if (!code) { $('live').srcdoc = ''; $('labMsg').textContent = 'Paste some code first.'; return; }
+  if (lab.kind === 'html') {
+    $('live').srcdoc = code;   // runs inside the sandboxed frame only
+    $('labMsg').textContent = 'Running.';
+    return;
+  }
+  // TODO next milestone: compile React with TypeScript from cdnjs, then load React, ReactDOM and Tailwind in the frame.
+  $('live').srcdoc = '';
+  $('labMsg').textContent = 'React runs here in the next milestone. HTML runs now.';
+}
+document.querySelectorAll('.kind').forEach(function (b) {
+  b.onclick = function () { lab.kind = b.dataset.kind; drawLab(); runLab(); };
+});
+$('samples').onclick = function (e) {
+  const b = e.target.closest('[data-sample]');
+  if (b) { setLabCode(SAMPLES[lab.kind][Number(b.dataset.sample)][1]); runLab(); }
+};
+$('labCode').oninput = function () { lab.code[lab.kind] = $('labCode').value; save('bootcamp.lab', lab); };
+$('labRun').onclick = runLab;
+$('labClear').onclick = function () { setLabCode(''); $('labCode').focus(); };
+$('labUndo').onclick = function () { lab.code[labUndo.kind] = labUndo.code; labUndo = null; drawLab(); };
+
+// =====================================================================
+// 4. MENTOR SPACE
+// Astra's artifacts and her self-growing table, saved in localStorage.
+// window.MentorSpace is the small API Astra will call in the next milestone.
+// =====================================================================
+
+// ---- Artifacts ----
+function drawArtifacts() {
+  const list = load('space.artifacts', []);
+  $('artifactList').innerHTML = '';
+  list.forEach(function (a, i) {
+    const li = document.createElement('li');
+    li.textContent = a.name + ' ';
+    const open = document.createElement('button');
+    open.textContent = 'Open';
+    open.onclick = function () { $('artName').value = a.name; $('artCode').value = a.html; $('artPreview').srcdoc = a.html; };
+    const del = document.createElement('button');
+    del.textContent = 'Remove';
+    del.onclick = function () { list.splice(i, 1); save('space.artifacts', list); drawArtifacts(); };
+    li.append(open, ' ', del);
+    $('artifactList').appendChild(li);
+  });
+}
+function saveArtifact(name, html) {
+  const list = load('space.artifacts', []);
+  const found = list.find(function (a) { return a.name === name; });
+  if (found) found.html = html; else list.push({ name: name, html: html });
+  save('space.artifacts', list);
+  drawArtifacts();
+}
+$('artSave').onclick = function () {
+  const name = $('artName').value.trim() || 'Untitled ' + (load('space.artifacts', []).length + 1);
+  saveArtifact(name, $('artCode').value);
+};
+$('artPreviewBtn').onclick = function () { $('artPreview').srcdoc = $('artCode').value; };
+
+// ---- Self-growing table ----
+// Shape: { columns: ['Key', 'Value', 'Notes'], rows: [['', '', '']] }
+function getTable() { return load('space.table', { columns: ['Key', 'Value', 'Notes'], rows: [['', '', '']] }); }
+function setTable(t) {
+  // Keep one empty row at the bottom, so the table always has room to grow.
+  const last = t.rows[t.rows.length - 1];
+  if (!last || last.some(function (c) { return c !== ''; })) t.rows.push(t.columns.map(function () { return ''; }));
+  save('space.table', t);
+}
+function drawTable() {
+  const t = getTable();
+  const table = $('spaceTable');
+  table.innerHTML = '';
+  const head = table.insertRow();
+  t.columns.forEach(function (c) { const th = document.createElement('th'); th.textContent = c; head.appendChild(th); });
+  t.rows.forEach(function (row, r) {
+    const tr = table.insertRow();
+    t.columns.forEach(function (c, col) {
+      const td = tr.insertCell();
+      td.contentEditable = 'true';
+      td.textContent = row[col] || '';
+      td.onblur = function () {
+        const tt = getTable();
+        tt.rows[r][col] = td.textContent;
+        setTable(tt);
+        drawTable();
+      };
+    });
+  });
+}
+$('addCol').onclick = function () {
+  const t = getTable();
+  t.columns.push($('colName').value.trim() || 'Column ' + (t.columns.length + 1));
+  t.rows.forEach(function (row) { row.push(''); });
+  $('colName').value = '';
+  setTable(t); drawTable();
+};
+$('addRow').onclick = function () {
+  const t = getTable();
+  t.rows.push(t.columns.map(function () { return ''; }));
+  save('space.table', t); drawTable();
+};
+$('clearTable').onclick = function () {
+  confirmTap($('clearTable'), 'Clear table', function () { forget('space.table'); setTable(getTable()); drawTable(); });
+};
+
+// The API Astra will use. Each call adds or updates a row by key.
+// TODO next milestone: the same calls go to CONFIG.spaceEndpoint (Edge Function).
+window.MentorSpace = {
+  store: function (key, value, notes) {
+    const t = getTable();
+    const row = t.rows.find(function (r) { return r[0] === key; });
+    if (row) { row[1] = String(value); if (notes !== undefined) row[2] = String(notes); }
+    else {
+      const blank = t.rows.findIndex(function (r) { return r.every(function (c) { return c === ''; }); });
+      const newRow = t.columns.map(function () { return ''; });
+      newRow[0] = key; newRow[1] = String(value); newRow[2] = notes ? String(notes) : '';
+      if (blank >= 0) t.rows[blank] = newRow; else t.rows.push(newRow);
+    }
+    setTable(t); drawTable();
+  },
+  read: function (key) {
+    const row = getTable().rows.find(function (r) { return r[0] === key; });
+    return row ? row[1] : null;
+  },
+  saveArtifact: saveArtifact
+};
+
+// =====================================================================
+// 5. MY TUITION
+// =====================================================================
+function drawTuition() {
+  const weeks = Number($('weeksPaid').value);
+  const status = $('jobStatus').selectedIndex;   // 0 no offer, 1 job offered, 2 conditions not met
+  const weeklyPay = Math.round((CONFIG.salaryCents + CONFIG.tuitionCents) / 52);   // $1,990.38
+  const leftForYou = weeklyPay - CONFIG.weeklyTuitionCents;                          // $1,923.08
+  const paid = status !== 1 ? 0 : (weeks === 52 ? CONFIG.tuitionCents : weeks * CONFIG.weeklyTuitionCents);
+  const owed = status === 2 ? 0 : CONFIG.tuitionCents - paid;
+
+  $('payTitle').textContent = ['You owe nothing today', 'Your tuition is coming out of payroll', 'Your training was free'][status];
+  $('payText').textContent = [
+    'Tuition starts only when a job is offered.',
+    'Weekly pay before taxes is ' + money(weeklyPay) + '. Tuition is ' + money(CONFIG.weeklyTuitionCents) + ' of that, which leaves you ' + money(leftForYou) + '.',
+    'The conditions were not met, so you owe $0 and have no financial liability to WebHub Apps.'
+  ][status];
+  $('paid').textContent = money(paid);
+  $('left').textContent = money(owed);
+  $('weeksOut').textContent = weeks;
+  const a = load('bootcamp.accepted', null);
+  $('agreementOut').textContent = a ? ('Accepted by ' + a.name + ' on ' + a.at + (a.plan ? ', ' + PLAN_NAMES[a.plan] : '') + '.') : 'Not accepted yet.';
+  drawPlan();
+}
+$('weeksPaid').oninput = drawTuition;
+$('jobStatus').onchange = drawTuition;
+// Developer tool: clears name, plan, progress, Code lab and agreement, but keeps Astra's Mentor Space.
+$('restart').onclick = function () {
+  confirmTap($('restart'), 'Reset my progress', function () {
+    ['bootcamp.name', 'bootcamp.plan', 'bootcamp.accepted', 'bootcamp.course', 'bootcamp.lab', 'bootcamp.done'].forEach(forget);
+    location.reload();
+  });
+};
+
+// =====================================================================
+// 6. SYSTEM CHECK (health pipe for Milestone 1)
+// =====================================================================
+function runHealthCheck() {
+  let storage = 'working';
+  try { localStorage.setItem('health', '1'); localStorage.removeItem('health'); }
+  catch (e) { storage = 'not available'; }
+  const total = CONFIG.weeklyTuitionCents * 51 + CONFIG.lastTuitionCents;
+  const checks = [
+    'Skeleton page: loaded',
+    'Browser storage: ' + storage,
+    'Tuition math: 51 x ' + money(CONFIG.weeklyTuitionCents) + ' + ' + money(CONFIG.lastTuitionCents) + ' = ' + money(total) + (total === CONFIG.tuitionCents ? ' (matches)' : ' (DOES NOT MATCH)'),
+    'Introductory offer math: ' + CONFIG.introInstallments + ' x ' + money(CONFIG.introInstallmentCents) + ' = ' + money(CONFIG.introInstallments * CONFIG.introInstallmentCents) + (CONFIG.introInstallments * CONFIG.introInstallmentCents === CONFIG.introCents ? ' (matches)' : ' (DOES NOT MATCH)'),
+    'Sign-in (Supabase): ' + (!supabaseClient ? 'library did not load' : currentUser ? 'signed in as ' + currentUser.email : 'connected, not signed in'),
+    'Payments (Stripe): not connected yet',
+    'Mentor engine (' + CONFIG.mentorEngine + '): ' + (CONFIG.mentorEndpoint ? 'endpoint set' : 'not connected yet'),
+    'Mentor Space server: ' + (CONFIG.spaceEndpoint ? 'endpoint set' : 'not connected yet'),
+    'Secret keys in this page: none (only the public publishable key, from config.js)'
+  ];
+  $('healthList').innerHTML = checks.map(function (c) { return '<li>' + c + '</li>'; }).join('');
+  checkDatabase();
+}
+
+// Reads the test row from the todos table to prove the database answers.
+function checkDatabase() {
+  const line = document.createElement('li');
+  line.textContent = 'Database (Supabase): checking...';
+  $('healthList').appendChild(line);
+  if (!supabaseClient) {
+    line.textContent = 'Database (Supabase): library did not load';
+    return;
+  }
+  supabaseClient.from('todos').select('title').limit(1).then(function (result) {
+    if (result.error) {
+      line.textContent = 'Database (Supabase): error, ' + result.error.message;
+    } else if (result.data.length === 0) {
+      line.textContent = 'Database (Supabase): connected, but the todos table is empty';
+    } else {
+      line.textContent = 'Database (Supabase): connected. Test row says "' + result.data[0].title + '"';
+    }
+  });
+}
+
+// =====================================================================
+// START
+// =====================================================================
+$('studentName').value = load('bootcamp.name', '');
+showName();
+showStep();
+drawPlan();
+drawClassroom();
+drawLab();
+setTable(getTable());
+drawTable();
+drawArtifacts();
+drawTuition();
+</script>
+</body>
+</html>

@@ -569,6 +569,13 @@ function drawProfile() {
     ? profile.cohorts.name + ' (starts ' + profile.cohorts.starts_on + ')'
     : 'not assigned yet';
   $('adminNav').hidden = !isAdmin();
+  // Not an admin (or signed out): clear any admin data left on the page.
+  if (!isAdmin()) {
+    $('cohortList').innerHTML = '';
+    $('peopleTable').innerHTML = '';
+    $('adminMsg').textContent = '';
+    if (!$('admin').hidden) show('signin');
+  }
   // Fill in the name from the profile if this browser doesn't have it yet.
   if (profile && profile.full_name && !$('studentName').value) {
     $('studentName').value = profile.full_name;

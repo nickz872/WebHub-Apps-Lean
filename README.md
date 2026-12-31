@@ -10,7 +10,7 @@ Built by the WebHub Apps team.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The whole app: sign-in, enrollment wizard, classroom, Code lab, Mentor Space, tuition, System check |
+| `index.html` | The whole app: sign-in, enrollment wizard, classroom, Code lab, Mentor Space, tuition, Admin, System check |
 | `config.js` | Public Supabase settings (project URL and publishable key). No secrets. |
 | `.env.example` | List of env values. Copy to `.env.local` for server code later; git ignores it. |
 | `supabase/config.jsonc` | Supabase settings kept in code (sign-in redirect URLs and more) |
@@ -23,10 +23,37 @@ Built by the WebHub Apps team.
   Opening `index.html` straight from disk works too, but email sign-in links only
   come back to the live address.
 
+## Build milestones
+
+Built with Bare Skeleton Linear Development, one milestone at a time:
+
+1. Pure skeleton, zero-key build and health pipe (done)
+2. Sign-in, roles (student, admin) and cohorts (current)
+3. Core data model and primary input
+4. Core engine and business workflow
+5. Complete end-to-end loop with mock adapters
+6. Live external integrations and automation (the OpenAI mentor)
+7. Pricing, entitlements and Stripe billing
+8. Advanced capabilities, operations and resilience
+9. Security hardening, compliance, auditability and SEO
+10. Testing, UI/UX polish, responsive layout and production launch
+
+All testing is saved for milestone 10.
+
+## Roles and cohorts (milestone 2)
+
+- Everyone who signs in gets a profile with the role **student**.
+- An **admin** sees the Admin screen: add cohorts, and set each person's role and cohort.
+- A cohort is a group of students who start together. Students see only their own cohort.
+- The database enforces this with Row Level Security, so a student can't make
+  themselves an admin even by changing the page.
+- The first admin is set once in Supabase (in the Table Editor, open
+  `profiles` and change your row's role to `admin`).
+
 ## Checking the connection
 
-Open **System check** in the app. The line "Database (Supabase): connected" with
-the test row's text means the app is reading from Supabase.
+Open **System check** in the app. "Database (Supabase): connected, your profile
+loaded" means the app is reading from Supabase.
 
 ## Sign-in setup (one time, in the Supabase dashboard)
 

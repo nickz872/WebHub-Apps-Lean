@@ -39,6 +39,10 @@
     4. Mentor Space (Astra's artifacts + her self-growing table)
     5. My tuition
     6. System check (health pipe) + developer tools (remove before launch)
+    7. Admin (admins only): cohorts and people
+
+  Build milestones: M1 skeleton (done), M2 sign-in, roles and cohorts (this
+  version), M3 to M9 as planned, M10 testing, polish and launch.
 -->
 <style>
   /* Only what the skeleton needs to work. Real styling comes in the last milestone. */
@@ -68,6 +72,7 @@
     <button data-go="lab">Code lab</button>
     <button data-go="space">Mentor Space</button>
     <button data-go="tuition">My tuition</button>
+    <button data-go="admin" id="adminNav" hidden>Admin</button>
     <button data-go="health">System check</button>
   </nav>
 </header>
@@ -80,6 +85,7 @@
   <p>We'll email you a link. Tap it to sign in, no password needed.</p>
   <div id="signedIn" hidden>
     <p>Signed in as <b id="userEmail"></b></p>
+    <p>Role: <b id="userRole"></b>. Cohort: <b id="userCohort"></b></p>
     <button id="signOut">Sign out</button>
   </div>
   <form id="signinForm">
@@ -87,7 +93,6 @@
     <button type="submit">Email me a sign-in link</button>
   </form>
   <p id="signinMsg"></p>
-  <p class="todo">TODO next milestone: student and admin roles.</p>
 </section>
 
 <!-- ================= 1. ONBOARDING WIZARD ================= -->
@@ -337,6 +342,22 @@
   <p id="agreementOut">Not accepted yet.</p>
 </section>
 
+<!-- ================= 7. ADMIN (admins only) ================= -->
+<section class="screen" id="admin" hidden>
+  <h2>Admin</h2>
+  <p id="adminMsg"></p>
+  <h3>Cohorts</h3>
+  <ul id="cohortList"></ul>
+  <form id="cohortForm">
+    <label>Cohort name <input id="cohortName" type="text" maxlength="100"></label>
+    <label>Start date <input id="cohortStart" type="date"></label>
+    <button type="submit">Add cohort</button>
+  </form>
+  <h3>People</h3>
+  <p>Change a role or a cohort and it saves right away.</p>
+  <table id="peopleTable"></table>
+</section>
+
 <!-- ================= 6. SYSTEM CHECK (HEALTH PIPE) ================= -->
 <section class="screen" id="health" hidden>
   <h2>System check</h2>
@@ -453,6 +474,7 @@ function show(screenId) {
     s.hidden = (s.id !== screenId);
   });
   if (screenId === 'health') runHealthCheck();
+  if (screenId === 'admin') drawAdmin();
   if (screenId === 'tuition') drawTuition();
   if (screenId === 'classroom') drawClassroom();
 }
@@ -509,8 +531,135 @@ if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange(function (event, session) {
     currentUser = session ? session.user : null;
     drawSignIn();
+    // Supabase asks us not to wait on other Supabase calls inside this
+    // listener, so the profile loads a moment later.
+    setTimeout(loadProfile, 0);
   });
 }
+
+// =====================================================================
+// PROFILE: who is signed in, their role (student or admin) and cohort.
+// The database makes the profile the first time someone signs in.
+// =====================================================================
+let profile = null;
+
+async function loadProfile() {
+  profile = null;
+  if (supabaseClient && currentUser) {
+    const result = await supabaseClient
+      .from('profiles')
+      .select('full_name, role, cohort_id, cohorts(name, starts_on)')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+    if (result.error) {
+      $('signinMsg').textContent = 'Could not load your profile: ' + result.error.message;
+    }
+    profile = result.data;
+  }
+  drawProfile();
+}
+
+function isAdmin() {
+  return !!profile && profile.role === 'admin';
+}
+
+function drawProfile() {
+  $('userRole').textContent = profile ? profile.role : '';
+  $('userCohort').textContent = profile && profile.cohorts
+    ? profile.cohorts.name + ' (starts ' + profile.cohorts.starts_on + ')'
+    : 'not assigned yet';
+  $('adminNav').hidden = !isAdmin();
+  // Fill in the name from the profile if this browser doesn't have it yet.
+  if (profile && profile.full_name && !$('studentName').value) {
+    $('studentName').value = profile.full_name;
+    save('bootcamp.name', profile.full_name);
+    showName();
+  }
+}
+
+// Makes text safe to put inside HTML (names and emails come from people).
+function esc(text) {
+  return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// =====================================================================
+// ADMIN: cohorts and people. The database also checks that the person
+// is an admin, so hiding the button is not the only protection.
+// =====================================================================
+async function drawAdmin() {
+  if (!isAdmin()) {
+    $('adminMsg').textContent = 'Only admins can see this screen.';
+    $('cohortList').innerHTML = '';
+    $('peopleTable').innerHTML = '';
+    return;
+  }
+  $('adminMsg').textContent = 'Loading...';
+  const cohortResult = await supabaseClient.from('cohorts').select('id, name, starts_on').order('starts_on');
+  const peopleResult = await supabaseClient.from('profiles').select('id, email, full_name, role, cohort_id').order('created_at');
+  const error = cohortResult.error || peopleResult.error;
+  if (error) {
+    $('adminMsg').textContent = 'Could not load: ' + error.message;
+    return;
+  }
+  const cohorts = cohortResult.data;
+  $('adminMsg').textContent = '';
+
+  $('cohortList').innerHTML = cohorts.length
+    ? cohorts.map(function (c) { return '<li>' + esc(c.name) + ', starts ' + esc(c.starts_on) + '</li>'; }).join('')
+    : '<li>No cohorts yet.</li>';
+
+  $('peopleTable').innerHTML =
+    '<tr><th>Email</th><th>Name</th><th>Role</th><th>Cohort</th></tr>' +
+    peopleResult.data.map(function (person) {
+      const roles = ['student', 'admin'].map(function (r) {
+        return '<option value="' + r + '"' + (person.role === r ? ' selected' : '') + '>' + r + '</option>';
+      }).join('');
+      const cohortOptions = '<option value="">None</option>' + cohorts.map(function (c) {
+        return '<option value="' + c.id + '"' + (person.cohort_id === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+      }).join('');
+      return '<tr data-id="' + esc(person.id) + '">' +
+        '<td>' + esc(person.email) + '</td>' +
+        '<td>' + esc(person.full_name) + '</td>' +
+        '<td><select data-field="role">' + roles + '</select></td>' +
+        '<td><select data-field="cohort_id">' + cohortOptions + '</select></td>' +
+        '</tr>';
+    }).join('');
+}
+
+// Saves a role or cohort change as soon as the admin picks it.
+$('peopleTable').onchange = async function (e) {
+  const field = e.target.dataset.field;
+  if (!field) return;
+  const id = e.target.closest('tr').dataset.id;
+  const change = {};
+  change[field] = field === 'cohort_id'
+    ? (e.target.value ? Number(e.target.value) : null)
+    : e.target.value;
+  const { error } = await supabaseClient.from('profiles').update(change).eq('id', id);
+  $('adminMsg').textContent = error ? 'Could not save: ' + error.message : 'Saved.';
+  if (id === currentUser.id) await loadProfile();
+  if (error || !isAdmin()) drawAdmin();
+};
+
+$('cohortForm').onsubmit = async function (e) {
+  e.preventDefault();
+  const name = $('cohortName').value.trim();
+  const startsOn = $('cohortStart').value;
+  if (!name || !startsOn) {
+    $('adminMsg').textContent = 'Type a cohort name and pick a start date.';
+    return;
+  }
+  const { error } = await supabaseClient.from('cohorts').insert({ name: name, starts_on: startsOn });
+  if (error) {
+    $('adminMsg').textContent = 'Could not add the cohort: ' + error.message;
+    return;
+  }
+  $('cohortName').value = '';
+  $('cohortStart').value = '';
+  drawAdmin();
+};
 
 // =====================================================================
 // PLAN: 'intro' ($500 in 2 weekly installments) or 'standard' ($3,500 from payroll)
@@ -588,6 +737,13 @@ $('wizNext').onclick = function () {
 $('studentName').oninput = function () {
   save('bootcamp.name', $('studentName').value);
   showName();
+};
+// When the student finishes typing, save the name to their profile too.
+$('studentName').onchange = async function () {
+  if (!supabaseClient || !currentUser) return;
+  const name = $('studentName').value.trim().slice(0, 100);
+  const { error } = await supabaseClient.from('profiles').update({ full_name: name || null }).eq('id', currentUser.id);
+  if (error) $('wizMsg').textContent = 'Could not save your name: ' + error.message;
 };
 function showName() {
   const n = load('bootcamp.name', '') || 'student';
@@ -955,7 +1111,7 @@ function runHealthCheck() {
     'Browser storage: ' + storage,
     'Tuition math: 51 x ' + money(CONFIG.weeklyTuitionCents) + ' + ' + money(CONFIG.lastTuitionCents) + ' = ' + money(total) + (total === CONFIG.tuitionCents ? ' (matches)' : ' (DOES NOT MATCH)'),
     'Introductory offer math: ' + CONFIG.introInstallments + ' x ' + money(CONFIG.introInstallmentCents) + ' = ' + money(CONFIG.introInstallments * CONFIG.introInstallmentCents) + (CONFIG.introInstallments * CONFIG.introInstallmentCents === CONFIG.introCents ? ' (matches)' : ' (DOES NOT MATCH)'),
-    'Sign-in (Supabase): ' + (!supabaseClient ? 'library did not load' : currentUser ? 'signed in as ' + currentUser.email : 'connected, not signed in'),
+    'Sign-in (Supabase): ' + (!supabaseClient ? 'library did not load' : currentUser ? 'signed in as ' + currentUser.email + (profile ? ' (' + profile.role + ')' : '') : 'connected, not signed in'),
     'Payments (Stripe): not connected yet',
     'Mentor engine (' + CONFIG.mentorEngine + '): ' + (CONFIG.mentorEndpoint ? 'endpoint set' : 'not connected yet'),
     'Mentor Space server: ' + (CONFIG.spaceEndpoint ? 'endpoint set' : 'not connected yet'),
@@ -965,7 +1121,8 @@ function runHealthCheck() {
   checkDatabase();
 }
 
-// Reads the test row from the todos table to prove the database answers.
+// Checks that Supabase answers. Signed in: reads your profile.
+// Signed out: asks the sign-in service whether it is up.
 function checkDatabase() {
   const line = document.createElement('li');
   line.textContent = 'Database (Supabase): checking...';
@@ -974,15 +1131,21 @@ function checkDatabase() {
     line.textContent = 'Database (Supabase): library did not load';
     return;
   }
-  supabaseClient.from('todos').select('title').limit(1).then(function (result) {
-    if (result.error) {
-      line.textContent = 'Database (Supabase): error, ' + result.error.message;
-    } else if (result.data.length === 0) {
-      line.textContent = 'Database (Supabase): connected, but the todos table is empty';
-    } else {
-      line.textContent = 'Database (Supabase): connected. Test row says "' + result.data[0].title + '"';
-    }
-  });
+  if (currentUser) {
+    supabaseClient.from('profiles').select('role').eq('id', currentUser.id).maybeSingle().then(function (result) {
+      if (result.error) line.textContent = 'Database (Supabase): error, ' + result.error.message;
+      else if (!result.data) line.textContent = 'Database (Supabase): connected, but your profile is missing';
+      else line.textContent = 'Database (Supabase): connected, your profile loaded (role: ' + result.data.role + ')';
+    });
+    return;
+  }
+  fetch(APP_CONFIG.supabaseUrl + '/auth/v1/health', { headers: { apikey: APP_CONFIG.supabasePublishableKey } })
+    .then(function (response) {
+      line.textContent = response.ok
+        ? 'Database (Supabase): reachable. Sign in to load your profile.'
+        : 'Database (Supabase): answered with error ' + response.status;
+    })
+    .catch(function () { line.textContent = 'Database (Supabase): could not reach it'; });
 }
 
 // =====================================================================

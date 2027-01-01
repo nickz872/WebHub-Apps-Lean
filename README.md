@@ -11,12 +11,15 @@ Built by the WebHub Apps team.
 | File | What it does |
 | --- | --- |
 | `intro.html` | The introduction: 7 cards a new visitor swipes through before the app opens |
-| `index.html` | The whole app: sign-in, enrollment wizard, classroom, Code lab, Mentor Space, My tuition, Approval page, Admin, System check |
+| `index.html` | The whole app: sign-in, enrollment wizard (3 paid packages), classroom, Code lab, Mentor Space, My tuition, Approval page, Admin, System check |
 | `styles.css` | The look, built from the WebHub Apps glass kit |
 | `config.js` | Public Supabase settings (project URL and publishable key). No secrets. |
 | `.env.example` | List of env values. Copy to `.env.local` for server code later; git ignores it. |
 | `supabase/config.jsonc` | Supabase settings kept in code (sign-in redirect URLs and more) |
 | `supabase/migrations/` | Every database change, in order |
+| `supabase/functions/enroll/` | Server code: saves an enrollment and sends the welcome email |
+| `email/` | The welcome email design (HTML and CSS) |
+| `tests/` | Tests for the email and the enrollment flow (`npm test`) |
 
 ## How to run it
 
@@ -66,12 +69,61 @@ the cards again. Sign-in links coming back from email always open the app.
 - The first admin is set once in Supabase (in the Table Editor, open
   `profiles` and change your row's role to `admin`).
 
-## Emails
+## Enrollment and the welcome email
 
-When a student accepts the agreement and continues, a welcome email is queued
-(`CONFIG.emails.agreementAccepted` in `index.html`). Nothing is sent yet: the
-templates come next, and sending moves to the server so no email key is ever in
-the page.
+When a signed-in student accepts the agreement, the page calls the Supabase
+Edge Function **enroll** (`supabase/functions/enroll/`). It:
+
+1. Checks who is signed in and uses the email address of that account.
+2. Saves the enrollment in the `enrollments` table, with the price set on
+   the server (never by the page):
+   - Standard Partner (`standard`): $3,500 deferred tuition, $0 at enrollment
+   - Introductory Partner (`introductory`, saved in the page as `intro`):
+     $500 in two $250 payments, due at enrollment and one week later
+   - Independent Learner (`annual`): $49 for one year, with the start and end
+     dates and the renewal wording saved on the enrollment
+3. Sends the welcome email for that package only (the design and wording are
+   in `email/` and `supabase/functions/_shared/welcome/`, from Athena's
+   WebHub-Apps-Welcome-Emails package; see `email/README-from-athena.md`).
+
+Safety built in:
+
+- No real email is sent unless the secret `WELCOME_EMAIL_MODE` is `live`.
+  Otherwise the email is built and checked, and nothing is sent.
+- One enrollment per student, one welcome email per enrollment (database
+  rule, a claim, and Resend's idempotency key).
+- A failed email never removes the enrollment. Accepting again, or calling
+  the function again, retries safely.
+- The money terms of a saved enrollment can't be changed or deleted.
+- Nothing here charges money or starts a payroll deduction.
+- The Sneak Peek ($0, 3 days) is not part of this flow and has no agreement email.
+- The friends-and-testers pilot stays separate from the four public options
+  (Sneak Peek, Independent Learner, Introductory Partner, Standard Partner).
+- The paid packages are proposals pending legal review.
+
+### Server secrets (Supabase dashboard, Edge Functions, Secrets)
+
+| Name | What to put |
+| --- | --- |
+| `WELCOME_EMAIL_MODE` | `live` to send real email. Leave unset to test without sending. |
+| `RESEND_API_KEY` | Your Resend API key |
+| `WELCOME_FROM` | A sender on a domain verified in Resend, like `WebHub Apps <welcome@webhubapps.store>` |
+| `WELCOME_REPLY_TO` | The inbox that answers students |
+| `ANNUAL_RENEWAL_TERMS` | The exact renewal wording for the Independent Learner package. Until it is set, that package can't be chosen. |
+| `APP_ORIGINS` | Optional. Sites allowed to call the function. Default `https://webhub-apps-lean.vercel.app` |
+
+## Tests
+
+On a computer with Node.js 20 or later, in this folder:
+
+```sh
+npm test
+```
+
+This runs Athena's 19 email tests and the enrollment tests. They use a
+pretend database and a pretend email service, so nothing is sent.
+If you change `email/welcome.html` or `email/email.css`, run
+`npm run build:email` first.
 
 ## Checking the connection
 

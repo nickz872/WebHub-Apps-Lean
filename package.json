@@ -1,0 +1,11 @@
+{
+  "name": "webhub-apps-lean",
+  "private": true,
+  "type": "module",
+  "description": "WebHub Apps Bootcamp. The page is plain HTML; this file only runs the server tests.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs tests/welcome/*.test.mjs",
+    "build:email": "node email/build.mjs"
+  }
+}

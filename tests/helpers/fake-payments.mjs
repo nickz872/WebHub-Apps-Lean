@@ -1,6 +1,6 @@
 // A pretend database and a pretend Stripe for the payment tests.
 // No network, no real money. The database copies the main rules from
-// supabase/migrations/20270102000000_payments.sql: one row per installment,
+// supabase/migrations/20270101230152_payments.sql: one row per installment,
 // the amount must match the package, and a paid row can't go back to unpaid.
 
 const AMOUNTS = { 'introductory:1': 25000, 'introductory:2': 25000, 'annual:1': 4900 };

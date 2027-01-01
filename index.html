@@ -32,14 +32,19 @@
 
   Skeleton for the production application (not a demo).
 
-  Two ways to pay for the training:
-    A. Standard plan: $3,500.00, from payroll only once a job is offered
-       ($100,000 salary + $3,500 tuition) / 52 weeks = $1,990.38 weekly pay before taxes
-       Tuition each week: $67.30 (51 weeks) + last week $67.70 = $3,500.00
-       Left each week before taxes: $1,923.08
-    B. Introductory offer: $500.00, paid in 2 weekly installments of $250.00.
-       Available when the student signs and accepts the agreement.
-       Hired 30 days after joining (CONFIG.introHireDays). Once hired, nothing is deducted from payroll.
+  Three paid packages (canonical names: standard, introductory, annual):
+    A. Standard ("Standard Partner"): $3,500.00 deferred tuition. Nothing payable at enrollment.
+       Payments begin only after the student starts paid employment with
+       WebHub Apps, under a separate written payroll authorization.
+       No employment guarantee.
+    B. Introductory ("Introductory Partner"): $500.00 in 2 weekly installments of $250.00. No other
+       tuition and no later payroll deductions. No employment guarantee.
+       (Saved in the browser as plan "intro"; the server calls it "introductory".)
+    C. Annual ("Independent Learner"): $49.00 for one year of app access. Learning only: no job or
+       job placement. Access dates and renewal terms come from the server.
+  Prices are set on the server (supabase/functions/_shared/enroll.mjs).
+  Accepting the agreement calls the "enroll" Edge Function, which saves the
+  enrollment and sends the welcome email for that package only.
 
   Job at WebHub Apps (CONFIG.job): $100,000 a year plus benefits, 3 (max 4) days a week,
   11:00 AM to 5:00 PM, 1-hour lunch + two 15-minute breaks, paid holidays and vacation
@@ -120,9 +125,11 @@
   <!-- Step 2: Tuition -->
   <div class="step" data-step="2" hidden>
     <h3>Choose how to pay for your training</h3>
-    <p>Tuition covers all 12 levels. The bootcamp runs 18 weeks: one week each for levels 1 to 6, then two weeks each for levels 7 to 12. If you need more time, you can repeat a level with the next cohort. After you successfully complete it, a job is guaranteed.</p>
-    <label><input type="radio" name="plan" value="intro"> <b>Introductory offer: $500.</b> Paid in 2 weekly installments of $250. Once you're hired, nothing is deducted from your payroll. <span id="introWindow"></span></label><br>
-    <label><input type="radio" name="plan" value="standard"> <b>Standard plan: $3,500.</b> You pay nothing today and nothing while you study. Tuition comes out of your payroll only once a job is offered.</label>
+    <p>Tuition covers all 12 levels. The bootcamp runs 18 weeks: one week each for levels 1 to 6, then two weeks each for levels 7 to 12. If you need more time, you can repeat a level with the next cohort.</p>
+    <p class="todo">These paid packages are proposals pending legal review. The friends-and-testers pilot is separate and isn't one of these options.</p>
+    <label><input type="radio" name="plan" value="annual"> <b>Independent Learner: $49, one year of access.</b> Learn at your own pace: all 12 levels, Astra .3 mentorship, the Code Lab, lessons and checkpoints. No employment or job placement included.</label><br>
+    <label><input type="radio" name="plan" value="intro"> <b>Introductory Partner: $500.</b> Learn alongside WebHub Apps with hands-on guidance and flexible attendance, in coworking or home-based sessions. Two weekly payments of $250, and no later tuition deductions from payroll. Employment opportunities are considered separately and are not guaranteed. <span id="introWindow"></span></label><br>
+    <label><input type="radio" name="plan" value="standard"> <b>Standard Partner: $3,500 deferred tuition.</b> Start learning without an upfront payment: $0 when you enroll. Tuition payments begin only after you start paid employment with WebHub Apps and separately authorize payroll deductions. No employment means no tuition obligation. Employment is not guaranteed.</label>
     <p class="todo">TODO Milestone 7: the introductory offer is paid with Stripe (2 weekly charges).</p>
   </div>
 
@@ -130,26 +137,31 @@
   <div class="step" data-step="3" hidden>
     <h3>How your tuition is paid</h3>
     <div class="planIntro">
-      <h4>Introductory offer</h4>
+      <h4>Introductory Partner</h4>
       <table>
         <tr><td>Week 1 installment</td><td>$250.00</td></tr>
         <tr><td>Week 2 installment</td><td>$250.00</td></tr>
         <tr><td>Total</td><td>$500.00</td></tr>
-        <tr><td>Deducted from your payroll once hired</td><td>$0.00</td></tr>
+        <tr><td>Later payroll deductions</td><td>None</td></tr>
       </table>
     </div>
     <div class="planStandard">
-    <h4>Standard plan</h4>
-    <p>Your tuition is added on top of a $100,000 salary, then split into 52 weekly payments.</p>
+    <h4>Standard Partner</h4>
     <table>
-      <tr><td>Yearly salary</td><td>$100,000</td></tr>
-      <tr><td>Plus tuition</td><td>$3,500</td></tr>
-      <tr><td>Divided by</td><td>52 weeks</td></tr>
-      <tr><td>Weekly pay before taxes</td><td>$1,990.38</td></tr>
-      <tr><td>Tuition debited each week</td><td>$67.30</td></tr>
-      <tr><td>Left for you each week, before taxes</td><td>$1,923.08</td></tr>
+      <tr><td>Tuition</td><td>$3,500, deferred</td></tr>
+      <tr><td>Due when you enroll</td><td>$0</td></tr>
+      <tr><td>Due while you study</td><td>$0</td></tr>
+      <tr><td>When payments begin</td><td>Only after you start a paid job with WebHub Apps</td></tr>
     </table>
-    <p>The last tuition debit is $67.70, so the total comes to exactly $3,500. After week 52, tuition is paid in full.</p>
+    <p>Payroll payments need a separate written payroll authorization that sets the amounts and dates. Nothing in this enrollment authorizes a deduction.</p>
+    </div>
+    <div class="planAnnual">
+    <h4>Independent Learner</h4>
+    <table>
+      <tr><td>Price</td><td>$49 for one year</td></tr>
+      <tr><td>Payroll deductions</td><td>None</td></tr>
+    </table>
+    <p>Your exact start and end dates and the renewal terms are set when you enroll. You'll see them in My tuition and in your welcome email.</p>
     </div>
   </div>
 
@@ -157,18 +169,23 @@
   <div class="step" data-step="4" hidden>
     <h3>What you owe in each situation</h3>
     <div class="planIntro">
-      <h4>Introductory offer</h4>
-      <p>You pay $500 in 2 weekly installments of $250. You're hired <span class="hireDays">30</span> days after joining, and nothing is deducted from your payroll.</p>
+      <h4>Introductory Partner</h4>
+      <p>You pay $500 in 2 weekly installments of $250. There is no other tuition, and nothing is taken from a future paycheck. Enrolling doesn't guarantee a job, a start date or a salary.</p>
       <!-- TODO: confirm with Nick what happens to the $500 if a student doesn't finish or isn't hired. -->
     </div>
     <div class="jobTerms box"></div>
     <div class="planStandard">
-    <h4>Standard plan: if the conditions are not met, training is free</h4>
+    <h4>Standard Partner: if the conditions are not met, training is free</h4>
     <ul>
-      <li>I finish and a job is offered: $3,500, paid through payroll over 52 weeks, starting with the job.</li>
-      <li>I finish and no job is offered: $0. The training is free. You have no financial liability to WebHub Apps.</li>
+      <li>I start a paid job with WebHub Apps: $3,500, paid through payroll only under a separate written payroll authorization.</li>
+      <li>WebHub Apps doesn't hire me: $0. The training is free. You have no financial liability to WebHub Apps.</li>
       <li>I don't finish the bootcamp: $0. The conditions were not met, so nothing is owed.</li>
     </ul>
+    <p>Enrolling doesn't guarantee a job, a start date or a salary.</p>
+    </div>
+    <div class="planAnnual">
+      <h4>Independent Learner</h4>
+      <p>You pay $49 for one year of access. It's for learning only: no job, no job placement and no payroll deductions.</p>
     </div>
   </div>
 
@@ -180,10 +197,10 @@
     <div id="agreeLines"></div>
     <div class="jobTerms box"></div>
     <label>Type your full name to accept <input id="acceptName" type="text"></label>
-    <label>Your email, for your copy of the agreement <input id="acceptEmail" type="email" autocomplete="email"></label>
+    <label>Your welcome email goes to the address you signed in with <input id="acceptEmail" type="email" readonly placeholder="Sign in first"></label>
     <!-- TODO before launch: final agreement text reviewed by a lawyer. -->
     <!-- TODO Milestone 2: save acceptance to Supabase after sign-in. -->
-    <!-- TODO next milestone: the welcome email is sent from the server with Nick's template. -->
+    <!-- Accepting calls the "enroll" Edge Function: it saves the enrollment and sends the welcome email. -->
   </div>
 
   <p>
@@ -196,6 +213,7 @@
 <!-- ================= 2. CLASSROOM ================= -->
 <section class="screen panel stackv" id="classroom" hidden>
   <h2>Your classroom</h2>
+  <p id="enrollNotice" class="box" hidden></p>
   <p>Hi <span class="nameOut">student</span>. <span id="progress">0 of 12 levels complete.</span></p>
 
   <h3>Levels</h3>
@@ -325,14 +343,14 @@
   <p>Your plan: <b id="planOut2">not chosen yet</b></p>
 
   <div class="planIntro">
-    <h3>Introductory offer: $500</h3>
+    <h3>Introductory Partner: $500</h3>
     <table>
       <tr><th>Installment</th><th>Amount</th><th>Due</th><th>Status</th></tr>
-      <tr><td>1</td><td>$250.00</td><td>At enrollment</td><td id="inst1">Not paid</td></tr>
-      <tr><td>2</td><td>$250.00</td><td>One week later</td><td id="inst2">Not paid</td></tr>
+      <tr><td>1</td><td>$250.00</td><td id="due1">At enrollment</td><td id="inst1">Not paid</td></tr>
+      <tr><td>2</td><td>$250.00</td><td id="due2">One week later</td><td id="inst2">Not paid</td></tr>
     </table>
     <button id="payInstallment" disabled>Pay next installment</button>
-    <p>You're hired <span class="hireDays">30</span> days after joining. Once you're hired, nothing is deducted from your payroll.</p>
+    <p>There is no other tuition, and nothing is taken from a future paycheck.</p>
     <p class="todo">TODO Milestone 7: Stripe takes the 2 weekly payments and marks each one paid.</p>
   </div>
 
@@ -345,6 +363,16 @@
   <label>Weeks paid (0 to 52, developer tool) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
   <p>Week <span id="weeksOut">12</span> of 52</p>
   <p class="todo">TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls.</p>
+  </div>
+
+  <div class="planAnnual">
+    <h3>Independent Learner: $49</h3>
+    <table>
+      <tr><td>Access starts</td><td id="accessStart">Set when you enroll</td></tr>
+      <tr><td>Access ends</td><td id="accessEnd">Set when you enroll</td></tr>
+      <tr><td>Renewal</td><td id="accessRenewal">Set when you enroll</td></tr>
+    </table>
+    <p>For learning only. It doesn't include a job or job placement.</p>
   </div>
 
   <div class="jobTerms box"></div>
@@ -394,7 +422,7 @@
   <h3>7. Students who disagree with a decision</h3>
   <ul id="disputeAdmin"></ul>
 
-  <h3>Emails waiting to send</h3>
+  <h3>Welcome emails</h3>
   <ul id="outboxList"></ul>
 </section>
 
@@ -448,10 +476,9 @@ const CONFIG = {
   mentorEndpoint: null,            // TODO next milestone, e.g. '/api/mentor'
   spaceEndpoint: null,             // TODO next milestone, e.g. Supabase Edge Function
 
-  // Emails. Nick sends the templates; until then body is null and nothing is sent.
-  emails: {
-    agreementAccepted: { subject: 'Welcome to WebHub Apps Bootcamp', body: null }
-  },
+  // Enrollment and the welcome email happen on the server, in the Supabase
+  // Edge Function with this name. The page never sends a price or an email address.
+  enrollFunction: 'enroll',
 
   // Money, in cents so the math stays exact.
   tuitionCents: 350000,            // $3,500.00
@@ -463,9 +490,12 @@ const CONFIG = {
   introCents: 50000,               // $500.00
   introInstallments: 2,
   introInstallmentCents: 25000,    // $250.00 each, one week apart
-  introHireDays: 30,               // hired this many days after joining (confirmed by Nick: 30)
+  introHireDays: 30,               // not shown to students now: the packages say enrolling doesn't guarantee a job
 
-  // The job at WebHub Apps. Shown in enrollment, the agreement and My tuition.
+  // The job at WebHub Apps. Hidden from students (showJobTerms: false) because the
+  // packages now say enrollment doesn't guarantee a job, a start date or a salary.
+  // Set showJobTerms to true to show this list again in enrollment and My tuition.
+  showJobTerms: false,
   job: [
     'Salary: $100,000 a year plus benefits.',
     'Schedule: 3 days a week, 4 at most, from 11:00 AM to 5:00 PM.',
@@ -597,7 +627,7 @@ function drawSignIn() {
   $('signedIn').hidden = !currentUser;
   $('userEmail').textContent = currentUser ? currentUser.email : '';
   // Fill in the agreement email from the signed-in account.
-  if (currentUser && !$('acceptEmail').value) $('acceptEmail').value = currentUser.email;
+  $('acceptEmail').value = currentUser ? currentUser.email : '';
 }
 
 // Runs when the page opens, after the email link, and on sign-out.
@@ -631,6 +661,38 @@ async function loadProfile() {
     profile = result.data;
   }
   drawProfile();
+  await loadEnrollment();
+}
+
+// =====================================================================
+// ENROLLMENT saved on the server (the enrollments table). A student reads
+// only their own row; an admin reads everyone's (Row Level Security).
+// =====================================================================
+let myEnrollment = null;
+let allEnrollments = [];
+async function loadEnrollment() {
+  myEnrollment = null;
+  allEnrollments = [];
+  if (supabaseClient && currentUser) {
+    const mine = await supabaseClient.from('enrollments')
+      .select('id, package_key, amount_cents, access_starts_on, access_ends_on, renewal_terms, first_due_on, second_due_on, welcome_message_id, confirmed_at')
+      .eq('student_id', currentUser.id).eq('status', 'confirmed').maybeSingle();
+    // Before the enrollments table exists this read fails quietly.
+    if (!mine.error) myEnrollment = mine.data;
+    if (isAdmin()) {
+      const all = await supabaseClient.from('enrollments')
+        .select('id, student_name, package_key, welcome_message_id, welcome_last_error, confirmed_at')
+        .order('confirmed_at', { ascending: false }).limit(200);
+      if (!all.error) allEnrollments = all.data || [];
+    }
+  }
+  drawTuition();
+  drawApproval();
+}
+
+// A saved date (YYYY-MM-DD) shown as a long date, without time zone shifts.
+function longDate(ymd) {
+  return new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 }
 
 function isAdmin() {
@@ -737,31 +799,39 @@ $('cohortForm').onsubmit = async function (e) {
 };
 
 // =====================================================================
-// PLAN: 'intro' ($500 in 2 weekly installments) or 'standard' ($3,500 from payroll)
+// PLAN: 'standard' ($3,500 deferred), 'intro' ($500 in 2 weekly installments)
+// or 'annual' ($49 for a year). The server calls 'intro' 'introductory'.
 // =====================================================================
-const PLAN_NAMES = { intro: 'Introductory offer, $500', standard: 'Standard plan, $3,500' };
+const PLAN_NAMES = { standard: 'Standard Partner, $3,500 deferred', intro: 'Introductory Partner, $500', annual: 'Independent Learner, $49' };
 function getPlan() { return load('bootcamp.plan', null); }
 function agreementLines(plan) {
-  const common = 'A job is guaranteed after I successfully complete the bootcamp.';
+  const noJobPromise = 'Enrollment does not guarantee a job, a start date or a salary.';
   if (plan === 'intro') return [
-    'Tuition for the bootcamp under the introductory offer is $500.',
+    'Tuition for the bootcamp under the Introductory Partner package is $500.',
     'I pay it in 2 weekly installments of $250.',
-    'I am hired ' + CONFIG.introHireDays + ' days after joining, at $100,000 a year plus benefits.',
-    'Once I am hired, nothing is deducted from my payroll.'
+    'There is no other tuition and no later payroll deduction.',
+    noJobPromise
+  ];
+  if (plan === 'annual') return [
+    'The Independent Learner package is $49 for one year of access to the app.',
+    'It is for learning only. It does not include a job at WebHub Apps or job placement.',
+    'My access dates and the renewal terms are set by WebHub Apps and shown in My tuition and my welcome email.'
   ];
   return [
-    'Tuition for the bootcamp is $3,500.',
-    common,
-    'Tuition is debited from my payroll only if a job is offered: ($100,000 a year + $3,500 tuition) ÷ 52 weekly payments.',
+    'Tuition for the bootcamp under the Standard Partner package is $3,500, deferred.',
+    'Nothing is payable when I enroll.',
+    'Payments begin only after I start paid employment with WebHub Apps, and only under a separate written payroll authorization.',
+    noJobPromise,
     'If the conditions are not met, my training is free and I have no financial liability to WebHub Apps.'
   ];
 }
 function drawPlan() {
   const plan = getPlan();
   document.querySelectorAll('input[name=plan]').forEach(function (r) { r.checked = (r.value === plan); });
-  // Show only the parts for the chosen plan (both while nothing is chosen).
-  document.querySelectorAll('.planIntro').forEach(function (el) { el.hidden = plan === 'standard'; });
-  document.querySelectorAll('.planStandard').forEach(function (el) { el.hidden = plan === 'intro'; });
+  // Show only the parts for the chosen plan (all of them while nothing is chosen).
+  [['.planIntro', 'intro'], ['.planStandard', 'standard'], ['.planAnnual', 'annual']].forEach(function (pair) {
+    document.querySelectorAll(pair[0]).forEach(function (el) { el.hidden = !!plan && plan !== pair[1]; });
+  });
   ['planOut', 'planOut2'].forEach(function (id) { $(id).textContent = plan ? PLAN_NAMES[plan] : 'not chosen yet'; });
   $('agreeLines').innerHTML = agreementLines(plan).map(function (line) {
     return '<label><input type="checkbox" class="agree"> ' + line + '</label><br>';
@@ -771,9 +841,10 @@ document.querySelectorAll('input[name=plan]').forEach(function (r) {
   r.onchange = function () { save('bootcamp.plan', r.value); drawPlan(); };
 });
 document.querySelectorAll('.hireDays').forEach(function (el) { el.textContent = CONFIG.introHireDays; });
-$('introWindow').textContent = 'Available when you sign and accept the agreement. You are hired ' + CONFIG.introHireDays + ' days after joining.';
-// Job terms, drawn into every .jobTerms box.
+$('introWindow').textContent = 'Available when you sign and accept the agreement.';
+// Job terms, drawn into every .jobTerms box (hidden while CONFIG.showJobTerms is false).
 document.querySelectorAll('.jobTerms').forEach(function (box) {
+  box.hidden = !CONFIG.showJobTerms;
   box.innerHTML = '<h4>Your job at WebHub Apps</h4><ul>' +
     CONFIG.job.map(function (line) { return '<li>' + line + '</li>'; }).join('') + '</ul>';
 });
@@ -803,19 +874,65 @@ $('wizNext').onclick = function () {
   // Last step: every box checked and a name typed.
   const allChecked = [...document.querySelectorAll('.agree')].every(function (b) { return b.checked; });
   const name = $('acceptName').value.trim();
-  const email = $('acceptEmail').value.trim();
   if (!allChecked || !name) { $('wizMsg').textContent = 'Check every line and type your full name.'; return; }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('wizMsg').textContent = 'Type your email so we can send you a copy.'; return; }
+  if (!supabaseClient || !currentUser) { $('wizMsg').textContent = 'Sign in first, so we can save your enrollment and send your welcome email.'; return; }
+  confirmEnrollment(name);
+};
+
+// Saves the enrollment on the server, which then sends the welcome email.
+// The page sends only the package, the names and "agreed". The server sets
+// the price, the dates and the email address.
+async function confirmEnrollment(name) {
+  $('wizNext').disabled = true;
+  $('wizMsg').textContent = 'Saving your enrollment...';
+  const plan = getPlan();
+  const result = await supabaseClient.functions.invoke(CONFIG.enrollFunction, {
+    body: { package: plan, agreed: true, acceptedName: name, studentName: load('bootcamp.name', '') }
+  });
+  $('wizNext').disabled = false;
+  let notice;
+  if (result.error) {
+    const status = result.error.context && result.error.context.status;
+    let reply = null;
+    try { reply = await result.error.context.json(); } catch (e) { /* no JSON reply */ }
+    if (reply && reply.error && status !== 404) {
+      // The server said no (for example: already enrolled, or the annual package isn't open yet).
+      $('wizMsg').textContent = reply.error;
+      return;
+    }
+    // The enrollment server isn't switched on yet (or can't be reached).
+    if (status && status !== 404) { $('wizMsg').textContent = 'We could not save your enrollment. Nothing was charged. Please try again.'; return; }
+    notice = 'Saved on this device only: the enrollment server is not switched on yet, so no welcome email was sent.';
+  } else {
+    notice = enrollNoticeText(result.data);
+  }
   $('wizMsg').textContent = '';
-  const accepted = { name: name, email: email, plan: getPlan(), at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }) };
+  const accepted = {
+    name: name, email: currentUser.email, plan: plan,
+    enrollmentId: result.data && result.data.enrollment ? result.data.enrollment.id : null,
+    at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' })
+  };
   save('bootcamp.accepted', accepted);
-  // Accepting and continuing sends the student an email.
-  queueEmail('agreementAccepted', email, accepted);
+  $('enrollNotice').textContent = notice;
+  $('enrollNotice').hidden = false;
+  await loadEnrollment();
   // Accepting starts a new cohort on the next Monday.
   course = freshCourse();
   saveCourse();
   show('classroom');
-};
+}
+
+function enrollNoticeText(data) {
+  const email = data && data.email ? data.email.status : '';
+  const to = currentUser ? currentUser.email : 'your email';
+  return 'You are enrolled. ' + ({
+    'sent': 'Your welcome email is on its way to ' + to + '.',
+    'already-sent': 'Your welcome email was already sent to ' + to + '.',
+    'in-progress': 'Your welcome email is being sent to ' + to + '.',
+    'simulated': 'Emails are in test mode, so no welcome email was sent.',
+    'failed': 'Your welcome email has not gone out yet. WebHub Apps will send it.'
+  }[email] || '');
+}
 $('studentName').oninput = function () {
   save('bootcamp.name', $('studentName').value);
   showName();
@@ -1164,22 +1281,9 @@ window.Astra = { log: astraLog };
 
 // =====================================================================
 // EMAILS
-// Accepting the agreement queues a welcome email. Nothing is sent yet:
-// Nick is writing the templates, and sending happens on the server in
-// the next milestone (the email service's key never goes in this page).
+// The welcome email is sent by the server ("enroll" Edge Function), with
+// only the student's own package in it. The email key never goes in this page.
 // =====================================================================
-function queueEmail(templateKey, to, data) {
-  const outbox = load('emails.outbox', []);
-  outbox.push({
-    template: templateKey,
-    subject: CONFIG.emails[templateKey].subject,
-    to: to,
-    name: data.name,
-    status: CONFIG.emails[templateKey].body ? 'ready to send' : 'waiting for the template',
-    at: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
-  });
-  save('emails.outbox', outbox);
-}
 
 // =====================================================================
 // 5. MY TUITION
@@ -1190,17 +1294,22 @@ function drawTuition() {
   const decision = load('founder.decision', { outcome: 'training', payments: false });
   const status = decision.outcome === 'offered' ? 1 : decision.outcome === 'not_met' ? 2 : 0;
   $('jobStatusOut').textContent = ['No offer yet', 'Job offered', 'Conditions not met'][status] + (status === 1 && !decision.payments ? ' (tuition payments not started yet)' : '');
-  const weeklyPay = Math.round((CONFIG.salaryCents + CONFIG.tuitionCents) / 52);   // $1,990.38
-  const leftForYou = weeklyPay - CONFIG.weeklyTuitionCents;                          // $1,923.08
   const paid = status !== 1 || !decision.payments ? 0 : (weeks === 52 ? CONFIG.tuitionCents : weeks * CONFIG.weeklyTuitionCents);
   const owed = status === 2 ? 0 : CONFIG.tuitionCents - paid;
 
   $('payTitle').textContent = ['You owe nothing today', 'Your tuition is coming out of payroll', 'Your training was free'][status];
   $('payText').textContent = [
-    'Tuition starts only when a job is offered.',
-    'Weekly pay before taxes is ' + money(weeklyPay) + '. Tuition is ' + money(CONFIG.weeklyTuitionCents) + ' of that, which leaves you ' + money(leftForYou) + '.',
+    'Payments begin only after you start a paid job with WebHub Apps, under a separate written payroll authorization.',
+    'Payments follow your separate written payroll authorization.',
     'The conditions were not met, so you owe $0 and have no financial liability to WebHub Apps.'
   ][status];
+  // Dates saved on the server when you enrolled.
+  const e = myEnrollment;
+  $('due1').textContent = e && e.first_due_on ? longDate(e.first_due_on) : 'At enrollment';
+  $('due2').textContent = e && e.second_due_on ? longDate(e.second_due_on) : 'One week later';
+  $('accessStart').textContent = e && e.access_starts_on ? longDate(e.access_starts_on) : 'Set when you enroll';
+  $('accessEnd').textContent = e && e.access_ends_on ? longDate(e.access_ends_on) : 'Set when you enroll';
+  $('accessRenewal').textContent = e && e.renewal_terms ? e.renewal_terms : 'Set when you enroll';
   $('paid').textContent = money(paid);
   $('left').textContent = money(owed);
   $('weeksOut').textContent = weeks;
@@ -1278,11 +1387,12 @@ function drawApproval() {
       '<input class="answerIn" type="text" placeholder="Your answer" value="' + esc(d.answer) + '"> <button data-act="answer">Send answer</button></li>';
   }).join('') : '<li>No messages.</li>';
 
-  // Emails
-  const outbox = load('emails.outbox', []);
-  $('outboxList').innerHTML = outbox.length ? outbox.map(function (m) {
-    return '<li>' + esc(m.subject) + ' to ' + esc(m.to) + ', ' + esc(m.at) + ': ' + esc(m.status) + '</li>';
-  }).join('') : '<li>No emails yet.</li>';
+  // Welcome emails, from the enrollments saved on the server (admins only).
+  $('outboxList').innerHTML = !isAdmin() ? '<li>Sign in as an admin to see welcome emails.</li>'
+    : allEnrollments.length ? allEnrollments.map(function (en) {
+      return '<li>' + esc(en.student_name) + ', ' + esc(en.package_key) + ': ' +
+        (en.welcome_message_id ? 'sent' : 'not sent yet' + (en.welcome_last_error ? ' (' + esc(en.welcome_last_error) + ')' : '')) + '</li>';
+    }).join('') : '<li>No enrollments yet.</li>';
 }
 
 $('cohortSave').onclick = function () {
@@ -1357,7 +1467,8 @@ function runHealthCheck() {
     'Payments (Stripe): not connected yet',
     'Mentor engine (' + CONFIG.mentorEngine + '): ' + (CONFIG.mentorEndpoint ? 'endpoint set' : 'not connected yet'),
     'Mentor Space server: ' + (CONFIG.spaceEndpoint ? 'endpoint set' : 'not connected yet'),
-    'Emails: ' + load('emails.outbox', []).length + ' queued, none sent (templates and server come next)',
+    'Enrollment server (' + CONFIG.enrollFunction + ' function): ' + (myEnrollment ? 'your enrollment is saved (' + myEnrollment.package_key + ')' : currentUser ? 'no saved enrollment for you yet' : 'sign in to check'),
+    'Welcome email: sent by the server, only for the student\'s own package' + (myEnrollment ? (myEnrollment.welcome_message_id ? ' (yours was sent)' : ' (yours not sent yet)') : ''),
     'Secret keys in this page: none (only the public publishable key, from config.js)'
   ];
   $('healthList').innerHTML = checks.map(function (c) { return '<li>' + c + '</li>'; }).join('');

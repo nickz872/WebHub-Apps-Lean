@@ -472,6 +472,14 @@
     // },
   },
 
+  // Edge Functions. "enroll" checks the sign-in token itself with Supabase
+  // Auth (works with the new signing keys), so the gateway check is off.
+  "functions": {
+    "enroll": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

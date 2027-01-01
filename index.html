@@ -803,7 +803,12 @@ $('cohortForm').onsubmit = async function (e) {
 // or 'annual' ($49 for a year). The server calls 'intro' 'introductory'.
 // =====================================================================
 const PLAN_NAMES = { standard: 'Standard Partner, $3,500 deferred', intro: 'Introductory Partner, $500', annual: 'Independent Learner, $49' };
-function getPlan() { return load('bootcamp.plan', null); }
+// The plan saved on the server wins (so a new device shows it too); otherwise this browser's choice.
+const SERVER_PLAN = { standard: 'standard', introductory: 'intro', annual: 'annual' };
+function getPlan() {
+  if (typeof myEnrollment !== 'undefined' && myEnrollment && SERVER_PLAN[myEnrollment.package_key]) return SERVER_PLAN[myEnrollment.package_key];
+  return load('bootcamp.plan', null);
+}
 function agreementLines(plan) {
   const noJobPromise = 'Enrollment does not guarantee a job, a start date or a salary.';
   if (plan === 'intro') return [
@@ -929,6 +934,7 @@ function enrollNoticeText(data) {
     'sent': 'Your welcome email is on its way to ' + to + '.',
     'already-sent': 'Your welcome email was already sent to ' + to + '.',
     'in-progress': 'Your welcome email is being sent to ' + to + '.',
+    'needs-check': 'Your welcome email is being checked. WebHub Apps will make sure it reaches you.',
     'simulated': 'Emails are in test mode, so no welcome email was sent.',
     'failed': 'Your welcome email has not gone out yet. WebHub Apps will send it.'
   }[email] || '');

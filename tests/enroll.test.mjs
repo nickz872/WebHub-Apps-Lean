@@ -146,7 +146,10 @@ test('if the receipt cannot be saved, nothing is sent again straight away', asyn
   assert.equal(first.body.email.status, 'failed');
   assert.match(first.body.email.reason, /Reconcile/);
   const retry = await call(body('standard'));
-  assert.equal(retry.body.email.status, 'in-progress');
+  assert.notEqual(retry.body.email.status, 'sent');
+  // Still no second send after the 15-minute claim runs out: someone has to check Resend first.
+  const later = await enroll({ db, user, body: body('standard'), env: live, now: new Date(NOW.getTime() + 60 * 60000), fetchImpl: resend.fetchImpl });
+  assert.equal(later.body.email.status, 'needs-check');
   assert.equal(resend.calls.length, 1);
 });
 

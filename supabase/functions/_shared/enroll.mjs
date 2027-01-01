@@ -34,6 +34,7 @@ export function canonicalPackage(value) {
 const TABLE = 'enrollments';
 const TIME_ZONE = 'America/New_York';     // dates follow WebHub Apps' calendar in Orlando
 const CLAIM_MINUTES = 15;                 // a stuck send can be retried after this long
+const RECEIPT_LOST = /Provider accepted email/;   // the welcome module's message when a receipt can't be saved
 
 // Today's date as YYYY-MM-DD in Orlando.
 export function todayIn(now, timeZone = TIME_ZONE) {
@@ -151,9 +152,15 @@ export async function sendWelcome({ db, enrollmentId, env = {}, now = new Date()
 
   // 1. Read where it stands.
   const { data: row, error } = await db.from(TABLE)
-    .select('id,welcome_message_id,welcome_claimed_at').eq('id', enrollmentId).maybeSingle();
+    .select('id,welcome_message_id,welcome_claimed_at,welcome_last_error').eq('id', enrollmentId).maybeSingle();
   if (error || !row) return { status: 'failed', reason: 'Enrollment not found.' };
   if (row.welcome_message_id) return { status: 'already-sent' };
+  // Resend took an earlier email but its receipt wasn't saved. Never send again
+  // by itself: someone checks Resend first, then clears welcome_last_error
+  // (if no email went out) or fills in welcome_message_id (if it did).
+  if (typeof row.welcome_last_error === 'string' && RECEIPT_LOST.test(row.welcome_last_error)) {
+    return { status: 'needs-check', reason: 'An earlier email may have been sent. Check Resend before sending again.' };
+  }
 
   const store = supabaseEnrollmentStore({ db, table: TABLE });
 
@@ -205,7 +212,7 @@ export async function sendWelcome({ db, enrollmentId, env = {}, now = new Date()
     const reason = safeReason(e);
     // If Resend took the email but saving its ID failed, keep the claim so it
     // isn't sent again right away. Someone checks Resend before retrying.
-    const keepClaim = /Provider accepted email/.test(reason);
+    const keepClaim = RECEIPT_LOST.test(reason);
     await note(db, enrollmentId, keepClaim ? { welcome_last_error: reason } : { welcome_claimed_at: null, welcome_last_error: reason });
     return { status: 'failed', reason };
   }

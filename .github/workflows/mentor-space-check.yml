@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
       - name: Test the role and Mentor Space migrations on a private Unix socket
@@ -41,3 +41,50 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/*roles_and_cohorts.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/*mentor_space_items.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/mentor-space.sql
+      - name: Test the server handler and check the Deno entry point
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test
+          npx --yes deno@2.5.6 check --no-lock --node-modules-dir=auto supabase/functions/mentor-space-add/index.ts
+          cat > check.mjs <<'JS'
+          import assert from 'node:assert/strict';
+          const local = 'http://127.0.0.1:9889';
+          const server = crypto.randomUUID();
+          const founder = crypto.randomUUID();
+          const id = crypto.randomUUID();
+          Deno.env.set('SUPABASE_URL', local);
+          Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', server);
+          Deno.env.set('APP_ORIGINS', 'https://example.invalid');
+          const calls = [];
+          Deno.serve({ hostname: '127.0.0.1', port: 9889 }, async req => {
+            const path = new URL(req.url).pathname;
+            calls.push(path);
+            if (path === '/auth/v1/user') {
+              assert.equal(req.headers.get('authorization'), 'Bearer test-user');
+              return Response.json({id: founder, role: 'authenticated'});
+            }
+            assert.equal(req.headers.get('authorization'), 'Bearer '+server);
+            const body = await req.json();
+            if (path === '/rest/v1/mentor_space_items') {
+              assert.equal(body.needs_approval,true);
+              return Response.json({id, needs_approval: true}, {status:201});
+            }
+            assert.equal(path, '/rest/v1/rpc/approve_mentor_space_item');
+            assert.deepEqual(body, {reviewer_id:founder,item_id:id});
+            return Response.json(true);
+          });
+          await import('./supabase/functions/mentor-space-add/index.ts');
+          const send = (key, body) => fetch('http://127.0.0.1:8000/', {
+            method: 'POST', headers: {authorization:'Bearer '+key, 'content-type':'application/json',
+              ...(key===server?{}:{origin:'https://example.invalid'})}, body: JSON.stringify(body)
+          });
+          const post = {kind:'announcement',title:'Tuition',summary:'The price is $500.'};
+          assert.equal((await send('test-user', post)).status,403);
+          assert.equal((await send(server, post)).status,201);
+          assert.equal((await send('test-user', {action:'approve',id})).status,200);
+          assert.deepEqual(calls,['/rest/v1/mentor_space_items','/auth/v1/user','/rest/v1/rpc/approve_mentor_space_item']);
+          console.log('Deno HTTP and Supabase SDK checks passed with local Auth and REST fixtures.');
+          Deno.exit(0);
+          JS
+          npx --yes deno@2.5.6 run --no-lock --node-modules-dir=auto --allow-env --allow-net=127.0.0.1:8000,127.0.0.1:9889,0.0.0.0:8000 --allow-read check.mjs

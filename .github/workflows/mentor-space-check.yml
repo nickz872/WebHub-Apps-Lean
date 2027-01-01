@@ -1,0 +1,43 @@
+name: Check the Mentor Space migration
+on:
+  push:
+    branches: [mentor-space-table]
+    paths:
+      - '.github/workflows/mentor-space-check.yml'
+      - 'supabase/migrations/*mentor_space_items.sql'
+      - 'tests/mentor-space.sql'
+permissions:
+  contents: read
+jobs:
+  local-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test the role and Mentor Space migrations on a private Unix socket
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          export PGHOST="$RUNNER_TEMP" PGDATA="$RUNNER_TEMP/pg" PGDATABASE=postgres
+          initdb --auth=trust
+          pg_ctl -o "-k $PGHOST -c listen_addresses=''" -w start
+          trap 'pg_ctl -m fast stop' EXIT
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role bypassrls;
+          create schema auth;
+          create table auth.users (id uuid primary key, email text);
+          create function auth.uid() returns uuid language sql stable
+            as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+          create function auth.jwt() returns jsonb language sql stable
+            as $$ select nullif(current_setting('request.jwt.claims',true),'')::jsonb $$;
+          grant usage on schema auth, public to anon, authenticated, service_role;
+          alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+          SQL
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/*roles_and_cohorts.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/*mentor_space_items.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/mentor-space.sql

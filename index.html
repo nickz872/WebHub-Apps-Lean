@@ -72,12 +72,18 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- Shared pictures: the chrome W logo and Astra's face (same as the introduction). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="chr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".44" stop-color="#a9b4c4"/><stop offset=".5" stop-color="#4b5464"/><stop offset=".56" stop-color="#d5dde8"/><stop offset="1" stop-color="#8b96a8"/></linearGradient>
+<path id="W" d="M8 12H29L41 50 53 20H67L79 50 91 12H112L89 70H71L60 43 49 70H31Z" fill="url(#chr)" stroke="#f7f9fc" stroke-width="1" stroke-linejoin="round"/>
+<linearGradient id="ast" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fa8ff"/><stop offset="1" stop-color="#a04bff"/></linearGradient>
+<g id="astra"><path d="M50 4C54 30 62 38 96 50 62 62 54 70 50 96 46 70 38 62 4 50 38 38 46 30 50 4Z" fill="url(#ast)"/><circle cx="50" cy="50" r="21" fill="url(#ast)"/><ellipse cx="43" cy="48" rx="3" ry="5" fill="#fff"/><ellipse cx="57" cy="48" rx="3" ry="5" fill="#fff"/><path d="M44 58Q50 63 56 58" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></defs></svg>
+<!-- The moving star field behind the app (drawn by the script at the bottom). -->
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
 
 <!-- ================= 0. HEADER AND NAVIGATION ================= -->
 <header>
-  <h1>WebHub Apps Bootcamp</h1>
-  <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
+  <svg viewBox="0 0 120 80" aria-hidden="true"><use href="#W"/></svg><b>WebHub Apps Bootcamp</b>
   <nav id="nav" class="row">
     <button id="introNav">Introduction</button>
     <button data-go="signin">Sign in</button>
@@ -95,366 +101,431 @@
 <main>
 
 <!-- ================= S. SIGN IN ================= -->
-<section class="screen panel stackv" id="signin" hidden>
-  <h2>Sign in</h2>
+<section class="screen stackv" id="signin" hidden>
+  <svg class="hero" viewBox="0 0 120 80" role="img" aria-label="Chrome W logo"><use href="#W"/></svg>
+  <h1 tabindex="-1">Sign in</h1>
   <p>We'll email you a link. Tap it to sign in, no password needed.</p>
-  <div id="signedIn" hidden>
+  <div id="signedIn" class="panel stackv" style="gap:8px" hidden>
     <p>Signed in as <b id="userEmail"></b></p>
-    <p>Role: <b id="userRole"></b>. Cohort: <b id="userCohort"></b></p>
-    <button id="signOut">Sign out</button>
+    <p class="soft">Role: <b id="userRole"></b>. Cohort: <b id="userCohort"></b></p>
+    <div class="row"><button id="signOut">Sign out</button></div>
   </div>
-  <form id="signinForm">
+  <form id="signinForm" class="panel stackv">
     <label>Email <input id="signinEmail" type="email" autocomplete="email"></label>
-    <button type="submit" class="go">Email me a sign-in link</button>
+    <div class="row"><button type="submit" class="go">Email me a sign-in link</button></div>
   </form>
-  <p id="signinMsg"></p>
+  <p id="signinMsg" role="status"></p>
 </section>
 
 <!-- ================= 1. ONBOARDING WIZARD ================= -->
-<section class="screen panel stackv" id="wizard">
-  <h2>Onboarding</h2>
-  <p>Step <span id="stepNum">1</span> of 5</p>
+<section class="screen stackv" id="wizard">
+  <!-- Progress bar: one segment per step -->
+  <div class="bar" id="bar" role="img" aria-label="Step 1 of 5"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <p class="sr">Step <span id="stepNum">1</span> of 5</p>
 
   <!-- Step 1: Welcome -->
-  <div class="step" data-step="1">
-    <h3>From using a phone to building software with AI</h3>
+  <div class="step stackv" data-step="1">
+    <svg class="hero" viewBox="0 0 120 80" role="img" aria-label="Chrome W logo"><use href="#W"/></svg>
+    <h1 tabindex="-1">From using a phone to building software with AI</h1>
     <p>One method and one set of tools, explained at 12 levels. You start where you are today and finish as a full stack AI software developer engineer.</p>
-    <label>What should we call you? <input id="studentName" type="text"></label>
+    <label>What should we call you? <input id="studentName" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>
   </div>
 
   <!-- Step 2: Tuition -->
-  <div class="step" data-step="2" hidden>
-    <h3>Choose how to pay for your training</h3>
+  <div class="step stackv" data-step="2" hidden>
+    <h1 tabindex="-1">Choose how to pay for your training</h1>
     <p>Tuition covers all 12 levels. The bootcamp runs 18 weeks: one week each for levels 1 to 6, then two weeks each for levels 7 to 12. If you need more time, you can repeat a level with the next cohort.</p>
     <p class="todo">These paid packages are proposals pending legal review. The friends-and-testers pilot is separate and isn't one of these options.</p>
-    <label><input type="radio" name="plan" value="annual"> <b>Independent Learner: $49, one year of access.</b> Learn at your own pace: all 12 levels, Astra .3 mentorship, the Code Lab, lessons and checkpoints. No employment or job placement included.</label><br>
-    <label><input type="radio" name="plan" value="intro"> <b>Introductory Partner: $500.</b> Learn alongside WebHub Apps with hands-on guidance and flexible attendance, in coworking or home-based sessions. Two weekly payments of $250, and no later tuition deductions from payroll. Employment opportunities are considered separately and are not guaranteed. <span id="introWindow"></span></label><br>
-    <label><input type="radio" name="plan" value="standard"> <b>Standard Partner: $3,500 deferred tuition.</b> Start learning without an upfront payment: $0 when you enroll. Tuition payments begin only after you start paid employment with WebHub Apps and separately authorize payroll deductions. No employment means no tuition obligation. Employment is not guaranteed.</label>
+    <div class="stackv" style="gap:14px">
+      <label class="pick panel"><input type="radio" name="plan" value="annual"><span><b>Independent Learner: $49, one year of access.</b> Learn at your own pace: all 12 levels, Astra .3 mentorship, the Code Lab, lessons and checkpoints. No employment or job placement included.</span></label>
+      <label class="pick panel"><input type="radio" name="plan" value="intro"><span><b>Introductory Partner: $500.</b> Learn alongside WebHub Apps with hands-on guidance and flexible attendance, in coworking or home-based sessions. Two weekly payments of $250, and no later tuition deductions from payroll. Employment opportunities are considered separately and are not guaranteed. <span id="introWindow" class="soft"></span></span></label>
+      <label class="pick panel"><input type="radio" name="plan" value="standard"><span><b>Standard Partner: $3,500 deferred tuition.</b> Start learning without an upfront payment: $0 when you enroll. Tuition payments begin only after you start paid employment with WebHub Apps and separately authorize payroll deductions. No employment means no tuition obligation. Employment is not guaranteed.</span></label>
+    </div>
     <p class="todo">TODO Milestone 7: the introductory offer is paid with Stripe (2 weekly charges).</p>
   </div>
 
   <!-- Step 3: Weekly payments -->
-  <div class="step" data-step="3" hidden>
-    <h3>How your tuition is paid</h3>
-    <div class="planIntro">
-      <h4>Introductory Partner</h4>
-      <table>
-        <tr><td>Week 1 installment</td><td>$250.00</td></tr>
-        <tr><td>Week 2 installment</td><td>$250.00</td></tr>
-        <tr><td>Total</td><td>$500.00</td></tr>
-        <tr><td>Later payroll deductions</td><td>None</td></tr>
-      </table>
+  <div class="step stackv" data-step="3" hidden>
+    <h1 tabindex="-1">How your tuition is paid</h1>
+    <div class="planIntro stackv" style="gap:10px">
+      <h3>Introductory Partner</h3>
+      <div class="big">$500</div>
+      <div class="panel sum">
+        <div><span>Week 1 installment</span><b>$250.00</b></div>
+        <div><span>Week 2 installment</span><b>$250.00</b></div>
+        <div class="tot"><span>Total</span><b>$500.00</b></div>
+        <div><span>Later payroll deductions</span><b>None</b></div>
+      </div>
     </div>
-    <div class="planStandard">
-    <h4>Standard Partner</h4>
-    <table>
-      <tr><td>Tuition</td><td>$3,500, deferred</td></tr>
-      <tr><td>Due when you enroll</td><td>$0</td></tr>
-      <tr><td>Due while you study</td><td>$0</td></tr>
-      <tr><td>When payments begin</td><td>Only after you start a paid job with WebHub Apps</td></tr>
-    </table>
-    <p>Payroll payments need a separate written payroll authorization that sets the amounts and dates. Nothing in this enrollment authorizes a deduction.</p>
+    <div class="planStandard stackv" style="gap:10px">
+      <h3>Standard Partner</h3>
+      <div class="big">$3,500</div>
+      <div class="panel sum">
+        <div><span>Tuition</span><b>$3,500, deferred</b></div>
+        <div class="tot"><span>Due when you enroll</span><b>$0</b></div>
+        <div><span>Due while you study</span><b>$0</b></div>
+        <div><span>When payments begin</span><b>Only after you start a paid job with WebHub Apps</b></div>
+      </div>
+      <p class="soft">Payroll payments need a separate written payroll authorization that sets the amounts and dates. Nothing in this enrollment authorizes a deduction.</p>
     </div>
-    <div class="planAnnual">
-    <h4>Independent Learner</h4>
-    <table>
-      <tr><td>Price</td><td>$49 for one year</td></tr>
-      <tr><td>Payroll deductions</td><td>None</td></tr>
-    </table>
-    <p>Your exact start and end dates and the renewal terms are set when you enroll. You'll see them in My tuition and in your welcome email.</p>
+    <div class="planAnnual stackv" style="gap:10px">
+      <h3>Independent Learner</h3>
+      <div class="big">$49</div>
+      <div class="panel sum">
+        <div><span>Price</span><b>$49 for one year</b></div>
+        <div><span>Payroll deductions</span><b>None</b></div>
+      </div>
+      <p class="soft">Your exact start and end dates and the renewal terms are set when you enroll. You'll see them in My tuition and in your welcome email.</p>
     </div>
   </div>
 
   <!-- Step 4: Outcomes -->
-  <div class="step" data-step="4" hidden>
-    <h3>What you owe in each situation</h3>
-    <div class="planIntro">
-      <h4>Introductory Partner</h4>
-      <p>You pay $500 in 2 weekly installments of $250. There is no other tuition, and nothing is taken from a future paycheck. Enrolling doesn't guarantee a job, a start date or a salary.</p>
+  <div class="step stackv" data-step="4" hidden>
+    <h1 tabindex="-1">What you owe in each situation</h1>
+    <div class="planIntro panel stackv" style="gap:8px">
+      <h3>Introductory Partner</h3>
+      <p class="soft">You pay $500 in 2 weekly installments of $250. There is no other tuition, and nothing is taken from a future paycheck. Enrolling doesn't guarantee a job, a start date or a salary.</p>
       <!-- TODO: confirm with Nick what happens to the $500 if a student doesn't finish or isn't hired. -->
     </div>
-    <div class="jobTerms box"></div>
-    <div class="planStandard">
-    <h4>Standard Partner: if the conditions are not met, training is free</h4>
-    <ul>
-      <li>I start a paid job with WebHub Apps: $3,500, paid through payroll only under a separate written payroll authorization.</li>
-      <li>WebHub Apps doesn't hire me: $0. The training is free. You have no financial liability to WebHub Apps.</li>
-      <li>I don't finish the bootcamp: $0. The conditions were not met, so nothing is owed.</li>
-    </ul>
-    <p>Enrolling doesn't guarantee a job, a start date or a salary.</p>
+    <div class="jobTerms panel"></div>
+    <div class="planStandard stackv">
+      <h3>Standard Partner: if the conditions are not met, training is free</h3>
+      <div class="two">
+        <div class="panel stackv" style="gap:8px"><h3>I start a paid job with WebHub Apps</h3><div class="big" style="font-size:clamp(40px,10vw,64px)">$3,500</div><p class="soft">Paid through payroll only under a separate written payroll authorization.</p></div>
+        <div class="panel stackv" style="gap:8px"><h3>WebHub Apps doesn't hire me</h3><div class="zero">$0</div><p class="soft">The training is free. You have no financial liability to WebHub Apps.</p></div>
+        <div class="panel stackv" style="gap:8px"><h3>I don't finish the bootcamp</h3><div class="zero">$0</div><p class="soft">The conditions were not met, so nothing is owed.</p></div>
+      </div>
+      <p class="soft">Enrolling doesn't guarantee a job, a start date or a salary.</p>
     </div>
-    <div class="planAnnual">
-      <h4>Independent Learner</h4>
-      <p>You pay $49 for one year of access. It's for learning only: no job, no job placement and no payroll deductions.</p>
+    <div class="planAnnual panel stackv" style="gap:8px">
+      <h3>Independent Learner</h3>
+      <p class="soft">You pay $49 for one year of access. It's for learning only: no job, no job placement and no payroll deductions.</p>
     </div>
   </div>
 
   <!-- Step 5: Agreement -->
-  <div class="step" data-step="5" hidden>
-    <h3>Your agreement</h3>
+  <div class="step stackv" data-step="5" hidden>
+    <h1 tabindex="-1">Your agreement</h1>
     <p>Check each line to show you understand it.</p>
-    <p>Your plan: <b id="planOut">not chosen yet</b></p>
-    <div id="agreeLines"></div>
-    <div class="jobTerms box"></div>
-    <label>Type your full name to accept <input id="acceptName" type="text"></label>
+    <p class="soft">Your plan: <b id="planOut">not chosen yet</b></p>
+    <div id="agreeLines" class="panel" style="padding-block:8px"></div>
+    <div class="jobTerms panel"></div>
+    <label>Type your full name to accept <input id="acceptName" type="text" autocomplete="off" maxlength="70"></label>
     <label>Your welcome email goes to the address you signed in with <input id="acceptEmail" type="email" readonly placeholder="Sign in first"></label>
     <!-- TODO before launch: final agreement text reviewed by a lawyer. -->
     <!-- TODO Milestone 2: save acceptance to Supabase after sign-in. -->
     <!-- Accepting calls the "enroll" Edge Function: it saves the enrollment and sends the welcome email. -->
   </div>
 
-  <p>
+  <div class="row">
     <button id="wizBack">Back</button>
     <button id="wizNext" class="go">Next</button>
-  </p>
-  <p id="wizMsg" class="todo"></p>
+  </div>
+  <p id="wizMsg" class="todo" role="status"></p>
 </section>
 
 <!-- ================= 2. CLASSROOM ================= -->
-<section class="screen panel stackv" id="classroom" hidden>
-  <h2>Your classroom</h2>
-  <p id="enrollNotice" class="box" hidden></p>
-  <p>Hi <span class="nameOut">student</span>. <span id="progress">0 of 12 levels complete.</span></p>
+<section class="screen stackv" id="classroom" hidden>
+  <div class="stackv" style="gap:8px">
+    <h1 tabindex="-1">Your classroom</h1>
+    <p class="soft">Hi <span class="nameOut">student</span>. <span id="progress">0 of 12 levels complete.</span></p>
+  </div>
+  <p id="enrollNotice" class="panel" hidden></p>
 
-  <h3>Levels</h3>
-  <div id="levelList"></div>
+  <!-- Levels: 12 rising bars, one per level -->
+  <div class="levels" id="levelList" role="group" aria-label="Choose a level"></div>
 
-  <h3 id="levelTitle">Level 1</h3>
+  <h2 id="levelTitle">Level 1</h2>
 
   <!-- The simulated screen: one button per technology, then the checkpoint -->
   <div id="screen"><div class="glass">
-    <div id="tech"></div>
+    <div id="tech" role="group" aria-label="Choose a technology"></div>
 
     <div id="lessonBox" class="lesson">
-      <h4 id="lessonTitle">HTML at level 1</h4>
-      <p id="stepN">Step 1 of 9</p>
-      <p id="lessonText">Lesson text goes here.</p>
+      <div><h3 id="lessonTitle">HTML at level 1</h3><p class="soft small" id="stepN">Step 1 of 9</p></div>
+      <p id="lessonText" class="say">Lesson text goes here.</p>
       <pre id="code">Example code goes here.</pre>
       <p class="todo">TODO next milestone: Astra .3 writes this lesson for the student's level, typed out on the screen.</p>
     </div>
 
     <div id="checkBox" class="lesson" hidden>
-      <h4>Checkpoint</h4>
-      <p>Last step of this level</p>
-      <p id="checkQ">Checkpoint question goes here.</p>
+      <div><h3>Checkpoint</h3><p class="soft small">Last step of this level</p></div>
+      <p id="checkQ" style="font-size:20px">Checkpoint question goes here.</p>
       <div class="opts">
         <button class="answer" data-right="1">Answer A (right)</button>
         <button class="answer">Answer B</button>
         <button class="answer">Answer C</button>
       </div>
-      <p id="checkFeedback"></p>
+      <p id="checkFeedback" aria-live="polite"></p>
     </div>
   </div></div>
-  <p>
+  <div class="row">
     <button id="prevStep">Back</button>
-    <button id="nextStep">Next</button>
+    <button id="nextStep" class="go">Next</button>
     <button id="simpler">Explain it simpler</button>
-  </p>
-
-  <!-- Cohort calendar -->
-  <div class="box">
-    <h3 id="cohortTitle">Week 1 of 18</h3>
-    <p id="cohortText">Cohort dates go here.</p>
-    <button id="repeatLevel">Repeat this level with the next cohort</button>
   </div>
 
-  <h3>What you build at this level</h3>
-  <p id="buildText">Project for this level goes here.</p>
+  <!-- Cohort calendar -->
+  <div class="panel clock stackv" style="gap:10px">
+    <h3 id="cohortTitle">Week 1 of 18</h3>
+    <p id="cohortText" class="soft">Cohort dates go here.</p>
+    <div class="row"><button id="repeatLevel">Repeat this level with the next cohort</button></div>
+  </div>
 
-  <h3>The method at this level</h3>
-  <p id="methodText">The method for this level goes here.</p>
+  <div class="panel stackv" style="gap:8px">
+    <h3>What you build at this level</h3>
+    <p id="buildText">Project for this level goes here.</p>
+  </div>
+
+  <div class="panel stackv" style="gap:8px">
+    <h3>The method at this level</h3>
+    <p id="methodText">The method for this level goes here.</p>
+  </div>
 
   <!-- Mentor chat (hidden during the checkpoint) -->
-  <div id="tutor">
-    <h3>Ask your mentor, <span class="mentorName">Astra .3</span></h3>
-    <p>Engine: <span class="mentorEngine"></span></p>
-    <div id="chatLog" class="chat"></div>
-    <p>
+  <div id="tutor" class="panel stackv">
+    <div class="row" style="flex-wrap:nowrap"><svg class="face" viewBox="0 0 100 100" aria-hidden="true"><use href="#astra"/></svg><h3>Ask your mentor, <span class="mentorName">Astra .3</span></h3></div>
+    <p class="soft small">Engine: <span class="mentorEngine"></span></p>
+    <div id="chatLog" class="chat" aria-live="polite"></div>
+    <div class="chips">
       <button class="quickAsk">Give me an example</button>
       <button class="quickAsk">Why does this matter?</button>
       <button class="quickAsk">What comes next?</button>
-    </p>
-    <form id="chatForm">
-      <label>Your question <input id="chatInput" type="text"></label>
+    </div>
+    <form id="chatForm" class="row">
+      <label for="chatInput" class="sr">Your question</label>
+      <input id="chatInput" type="text" maxlength="300" placeholder="Type your own question" style="flex:1 1 200px;width:auto">
       <button type="submit" class="go">Ask</button>
     </form>
     <p class="todo">TODO next milestone: send the question to a server function that calls OpenAI. The key stays on the server, never in this page.</p>
   </div>
 
   <!-- Final project: opens after level 12 -->
-  <div class="box" id="projectBox" hidden>
+  <div class="panel stackv" id="projectBox" hidden>
     <h3>Your final project</h3>
     <p>You finished all 12 levels. Present your project: Astra reviews it and recommends whether you're ready, and WebHub Apps makes the decision.</p>
     <label>Project link <input id="projectLink" type="url" placeholder="https://"></label>
     <label>What it does <textarea id="projectNote" rows="3"></textarea></label>
-    <button id="projectSend" class="go">Present my project</button>
+    <div class="row"><button id="projectSend" class="go">Present my project</button></div>
     <p id="projectMsg"></p>
   </div>
 
-  <h3>The 10 milestones of Bare Skeleton Linear Development</h3>
-  <ol id="milestoneList" class="ms"></ol>
+  <details class="panel"><summary>The 10 milestones of Bare Skeleton Linear Development</summary><ol id="milestoneList" class="ms"></ol></details>
 </section>
 
 <!-- ================= 3. CODE LAB ================= -->
-<section class="screen panel stackv" id="lab" hidden>
-  <h2>Code lab</h2>
-  <p>Paste your code, tap Run and see it live.</p>
-  <p>
+<section class="screen stackv" id="lab" hidden>
+  <div class="stackv" style="gap:8px"><h1 tabindex="-1">Code lab</h1><p class="soft">Paste your code, tap Run and see it live.</p></div>
+  <div class="chips" role="group" aria-label="Type of code">
     <button class="kind" data-kind="react">React</button>
     <button class="kind" data-kind="html">HTML, CSS and JS</button>
-    (now: <span id="kindOut">React</span>)
-  </p>
-  <label>Your code <textarea id="labCode" rows="10" spellcheck="false"></textarea></label>
-  <p>
+  </div>
+  <p class="sr">Now: <span id="kindOut">React</span></p>
+  <div class="stackv" style="gap:8px">
+    <label for="labCode">Your code</label>
+    <div class="glass" style="border:1px solid #626b7d"><textarea id="labCode" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+  </div>
+  <div class="row">
     <button id="labRun" class="go">Run</button>
     <button id="labClear">Clear</button>
     <button id="labUndo" hidden>Bring my code back</button>
-  </p>
-  <p id="labMsg">Tap Run to see your code live.</p>
-  <h3>Live screen</h3>
-  <!-- allow-scripts lets pasted code run, but only inside this frame. -->
-  <div class="pc"><iframe id="live" sandbox="allow-scripts allow-forms" title="Live result of your code"></iframe></div>
-  <h3>Start from an example</h3>
-  <div id="samples"></div>
-  <p>Code runs only on this device, so don't paste passwords or keys.</p>
+  </div>
+  <p id="labMsg" role="status">Tap Run to see your code live.</p>
+  <div class="stackv" style="gap:8px">
+    <h2 style="font-size:20px">Live screen</h2>
+    <!-- allow-scripts lets pasted code run, but only inside this frame. -->
+    <div class="pc"><iframe id="live" sandbox="allow-scripts allow-forms" title="Live result of your code"></iframe></div>
+  </div>
+  <div class="stackv" style="gap:8px"><h2 style="font-size:20px">Start from an example</h2><div id="samples" class="chips"></div></div>
+  <p class="soft small">Code runs only on this device, so don't paste passwords or keys.</p>
   <p class="todo">TODO next milestone: load the React compiler (TypeScript from cdnjs) so React code runs here. HTML runs already.</p>
 </section>
 
 <!-- ================= 4. MENTOR SPACE ================= -->
-<section class="screen panel stackv" id="space" hidden>
-  <h2>Mentor Space</h2>
-  <p><span class="mentorName">Astra .3</span>'s own area. It starts blank and fills itself as she creates: apps, websites, announcements or ideas.</p>
+<section class="screen stackv" id="space" hidden>
+  <div class="intro">
+    <svg class="face" viewBox="0 0 100 100" role="img" aria-label="Astra, a smiling star"><use href="#astra"/></svg>
+    <div class="stackv" style="gap:8px">
+      <h1 tabindex="-1">Mentor Space</h1>
+      <p class="soft"><span class="mentorName">Astra .3</span>'s own area. It starts blank and fills itself as she creates: apps, websites, announcements or ideas.</p>
+    </div>
+  </div>
+  <div class="chips" id="spaceViews" role="group" aria-label="How to see the space">
+    <button data-sview="space" aria-pressed="true">Her space</button>
+    <button data-sview="table" aria-pressed="false">Database table</button>
+  </div>
   <div id="cells"></div>
+  <div id="mtable" tabindex="0" role="region" aria-label="Database table" hidden></div>
   <div class="cell open" id="cellOpen" hidden>
     <h3 id="cellTitle"></h3>
-    <p id="cellMeta"></p>
+    <p id="cellMeta" class="soft small"></p>
     <!-- sandbox="allow-scripts" runs Astra's app inside the frame only. -->
     <iframe id="cellPreview" sandbox="allow-scripts" title="Astra's creation"></iframe>
-    <button id="cellCodeBtn">See the code</button>
-    <button id="cellClose">Close</button>
+    <div class="row">
+      <button id="cellCodeBtn">See the code</button>
+      <button id="cellClose">Close</button>
+    </div>
     <pre id="cellCode" hidden></pre>
   </div>
   <p class="todo">TODO next milestone: Astra creates from the server (Edge Function + OpenAI) and each creation is saved as a row in Supabase. Only the server can write; signed-in students can read.</p>
 </section>
 
 <!-- ================= 5. MY TUITION ================= -->
-<section class="screen panel stackv" id="tuition" hidden>
-  <h2>My tuition</h2>
-  <p>Your plan: <b id="planOut2">not chosen yet</b></p>
+<section class="screen stackv" id="tuition" hidden>
+  <h1 tabindex="-1">My tuition</h1>
+  <p class="soft">Your plan: <b id="planOut2">not chosen yet</b></p>
 
-  <div class="planIntro">
+  <div class="planIntro panel stackv">
     <h3>Introductory Partner: $500</h3>
+    <div style="overflow-x:auto">
     <table>
       <tr><th>Installment</th><th>Amount</th><th>Due</th><th>Status</th></tr>
       <tr><td>1</td><td>$250.00</td><td id="due1">At enrollment</td><td id="inst1">Not paid</td></tr>
       <tr><td>2</td><td>$250.00</td><td id="due2">One week later</td><td id="inst2">Not paid</td></tr>
     </table>
-    <button id="payInstallment" disabled>Pay next installment</button>
-    <p>There is no other tuition, and nothing is taken from a future paycheck.</p>
+    </div>
+    <div class="row"><button id="payInstallment" disabled>Pay next installment</button></div>
+    <p class="soft">There is no other tuition, and nothing is taken from a future paycheck.</p>
     <p class="todo">TODO Milestone 7: Stripe takes the 2 weekly payments and marks each one paid.</p>
   </div>
 
-  <div class="planStandard">
-  <h3 id="payTitle">You owe nothing today</h3>
-  <p id="payText"></p>
-  <p>Job status: <b id="jobStatusOut">No offer yet</b> (set by WebHub Apps)</p>
-  <p>Tuition paid: <span id="paid">$0.00</span></p>
-  <p>Tuition left: <span id="left">$3,500.00</span></p>
-  <label>Weeks paid (0 to 52, developer tool) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
-  <p>Week <span id="weeksOut">12</span> of 52</p>
-  <p class="todo">TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls.</p>
+  <div class="planStandard stackv">
+    <div class="stackv" style="gap:8px">
+      <h2 id="payTitle">You owe nothing today</h2>
+      <p id="payText"></p>
+    </div>
+    <p>Job status: <b id="jobStatusOut">No offer yet</b> <span class="soft">(set by WebHub Apps)</span></p>
+    <div class="panel sum">
+      <div><span>Tuition paid</span><b id="paid">$0.00</b></div>
+      <div class="tot"><span>Tuition left</span><b id="left">$3,500.00</b></div>
+    </div>
+    <!-- 52 squares, one per weekly payment; filled squares are paid. -->
+    <div class="weeks" id="weeks" aria-hidden="true"></div>
+    <label>Weeks paid (0 to 52, developer tool) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
+    <p class="soft small">Week <span id="weeksOut">12</span> of 52</p>
+    <p class="todo">TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls.</p>
   </div>
 
-  <div class="planAnnual">
+  <div class="planAnnual panel stackv">
     <h3>Independent Learner: $49</h3>
-    <table>
-      <tr><td>Access starts</td><td id="accessStart">Set when you enroll</td></tr>
-      <tr><td>Access ends</td><td id="accessEnd">Set when you enroll</td></tr>
-      <tr><td>Renewal</td><td id="accessRenewal">Set when you enroll</td></tr>
-    </table>
-    <p>For learning only. It doesn't include a job or job placement.</p>
+    <div class="sum">
+      <div><span>Access starts</span><b id="accessStart">Set when you enroll</b></div>
+      <div><span>Access ends</span><b id="accessEnd">Set when you enroll</b></div>
+      <div><span>Renewal</span><b id="accessRenewal">Set when you enroll</b></div>
+    </div>
+    <p class="soft">For learning only. It doesn't include a job or job placement.</p>
   </div>
 
-  <div class="jobTerms box"></div>
+  <div class="jobTerms panel"></div>
 
-  <h3>Agreement</h3>
-  <p id="agreementOut">Not accepted yet.</p>
+  <div class="panel stackv" style="gap:8px">
+    <h3>Agreement</h3>
+    <p id="agreementOut">Not accepted yet.</p>
+  </div>
 
-  <h3>Disagree with a decision?</h3>
-  <p>Tell WebHub Apps what happened. A person reads it and answers you.</p>
-  <label>Your message <textarea id="disputeText" rows="3"></textarea></label>
-  <button id="disputeSend">Send to WebHub Apps</button>
-  <p id="disputeMsg"></p>
-  <ul id="disputeList"></ul>
+  <div class="panel stackv">
+    <h3>Disagree with a decision?</h3>
+    <p class="soft">Tell WebHub Apps what happened. A person reads it and answers you.</p>
+    <label>Your message <textarea id="disputeText" rows="3"></textarea></label>
+    <div class="row"><button id="disputeSend">Send to WebHub Apps</button></div>
+    <p id="disputeMsg" role="status"></p>
+    <ul id="disputeList"></ul>
+  </div>
 </section>
 
 <!-- ================= 7. APPROVAL PAGE (FOUNDER) ================= -->
-<section class="screen panel stackv" id="approval" hidden>
-  <h2>Approval page</h2>
-  <p>For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
+<section class="screen stackv" id="approval" hidden>
+  <div class="stackv" style="gap:8px">
+    <h1 tabindex="-1">Approval page</h1>
+    <p class="soft">For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
+  </div>
   <p class="todo">TODO Milestone 2: only the founder's account can open this page.</p>
 
-  <h3>1. Cohort dates</h3>
-  <label>Next cohort starts <input id="cohortStartIn" type="date"></label>
-  <label>A new cohort starts every <input id="cohortGapIn" type="number" min="1" max="52"> weeks</label>
-  <button id="cohortSave">Save dates</button>
-  <p id="cohortMsg"></p>
+  <div class="panel stackv">
+    <h3>1. Cohort dates</h3>
+    <label>Next cohort starts <input id="cohortStartIn" type="date"></label>
+    <label>A new cohort starts every <input id="cohortGapIn" type="number" min="1" max="52"> weeks</label>
+    <div class="row"><button id="cohortSave">Save dates</button></div>
+    <p id="cohortMsg" role="status"></p>
+  </div>
 
-  <h3>2. Astra's weekly report</h3>
-  <div class="box" id="reportBox">Astra's first report arrives at the end of week 1.</div>
+  <div class="panel stackv" style="gap:10px">
+    <h3>2. Astra's weekly report</h3>
+    <div class="box" id="reportBox">Astra's first report arrives at the end of week 1.</div>
+  </div>
 
-  <h3>Astra's log: requests and suggestions</h3>
-  <p>Everything Astra asks you for or suggests, newest first.</p>
-  <p>
-    <button class="logFilter" data-type="all">All</button>
-    <button class="logFilter" data-type="request">Requests</button>
-    <button class="logFilter" data-type="suggestion">Suggestions</button>
-  </p>
-  <ul id="astraLog"></ul>
+  <div class="panel stackv" style="gap:10px">
+    <div class="row" style="flex-wrap:nowrap"><svg class="face" viewBox="0 0 100 100" aria-hidden="true"><use href="#astra"/></svg><h3>Astra's log: requests and suggestions</h3></div>
+    <p class="soft">Everything Astra asks you for or suggests, newest first.</p>
+    <div class="chips">
+      <button class="logFilter" data-type="all">All</button>
+      <button class="logFilter" data-type="request">Requests</button>
+      <button class="logFilter" data-type="suggestion">Suggestions</button>
+    </div>
+    <ul id="astraLog"></ul>
+  </div>
 
-  <h3>3. Announcements waiting for you</h3>
-  <p>Astra posts freely, except announcements about money, jobs or dates.</p>
-  <ul id="waitingList"></ul>
+  <div class="panel stackv" style="gap:10px">
+    <h3>3. Announcements waiting for you</h3>
+    <p class="soft">Astra posts freely, except announcements about money, jobs or dates.</p>
+    <ul id="waitingList"></ul>
+  </div>
 
-  <h3>4 to 6. Students</h3>
-  <table id="studentTable"></table>
+  <div class="panel stackv" style="gap:10px">
+    <h3>4 to 6. Students</h3>
+    <div style="overflow-x:auto"><table id="studentTable"></table></div>
+  </div>
 
-  <h3>7. Students who disagree with a decision</h3>
-  <ul id="disputeAdmin"></ul>
+  <div class="panel stackv" style="gap:10px">
+    <h3>7. Students who disagree with a decision</h3>
+    <ul id="disputeAdmin"></ul>
+  </div>
 
-  <h3>Welcome emails</h3>
-  <ul id="outboxList"></ul>
+  <div class="panel stackv" style="gap:10px">
+    <h3>Welcome emails</h3>
+    <ul id="outboxList"></ul>
+  </div>
 </section>
 
 <!-- ================= 7. ADMIN (admins only) ================= -->
-<section class="screen panel stackv" id="admin" hidden>
-  <h2>Admin</h2>
-  <p id="adminMsg"></p>
-  <h3>Cohorts</h3>
-  <ul id="cohortList"></ul>
-  <form id="cohortForm">
-    <label>Cohort name <input id="cohortName" type="text" maxlength="100"></label>
-    <label>Start date <input id="cohortStart" type="date"></label>
-    <button type="submit" class="go">Add cohort</button>
-  </form>
-  <h3>People</h3>
-  <p>Change a role or a cohort and it saves right away.</p>
-  <table id="peopleTable"></table>
+<section class="screen stackv" id="admin" hidden>
+  <h1 tabindex="-1">Admin</h1>
+  <p id="adminMsg" role="status"></p>
+  <div class="panel stackv">
+    <h3>Cohorts</h3>
+    <ul id="cohortList"></ul>
+    <form id="cohortForm" class="stackv">
+      <label>Cohort name <input id="cohortName" type="text" maxlength="100"></label>
+      <label>Start date <input id="cohortStart" type="date"></label>
+      <div class="row"><button type="submit" class="go">Add cohort</button></div>
+    </form>
+  </div>
+  <div class="panel stackv" style="gap:10px">
+    <h3>People</h3>
+    <p class="soft">Change a role or a cohort and it saves right away.</p>
+    <div style="overflow-x:auto"><table id="peopleTable"></table></div>
+  </div>
 </section>
 
 <!-- ================= 6. SYSTEM CHECK (HEALTH PIPE) ================= -->
-<section class="screen panel stackv" id="health" hidden>
-  <h2>System check</h2>
-  <ul id="healthList"></ul>
-  <h3>Developer tools (remove before launch)</h3>
-  <button id="jumpWeek">Jump to the next level's date</button>
-  <button id="restart">Reset my progress</button> (keeps Astra's Mentor Space)
-  <button id="astraCreate">Astra creates something (simulation)</button>
+<section class="screen stackv" id="health" hidden>
+  <h1 tabindex="-1">System check</h1>
+  <div class="panel"><ul id="healthList"></ul></div>
+  <div class="panel stackv" style="gap:10px">
+    <h3>Developer tools (remove before launch)</h3>
+    <div class="row">
+      <button id="jumpWeek">Jump to the next level's date</button>
+      <button id="restart">Reset my progress</button>
+      <button id="astraCreate">Astra creates something (simulation)</button>
+    </div>
+    <p class="soft small">Reset keeps Astra's Mentor Space.</p>
+  </div>
 </section>
 
 </main>
 
 <footer>
+  <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
   <p>Built by the WebHub Apps team.</p>
 </footer>
 </div>
@@ -572,6 +643,10 @@ function confirmTap(btn, label, action) {
 function show(screenId) {
   document.querySelectorAll('section.screen').forEach(function (s) {
     s.hidden = (s.id !== screenId);
+  });
+  // Light up the menu button of the open screen.
+  document.querySelectorAll('#nav [data-go]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.go === screenId);
   });
   if (screenId === 'health') runHealthCheck();
   if (screenId === 'admin') drawAdmin();
@@ -839,7 +914,7 @@ function drawPlan() {
   });
   ['planOut', 'planOut2'].forEach(function (id) { $(id).textContent = plan ? PLAN_NAMES[plan] : 'not chosen yet'; });
   $('agreeLines').innerHTML = agreementLines(plan).map(function (line) {
-    return '<label><input type="checkbox" class="agree"> ' + line + '</label><br>';
+    return '<label class="check"><input type="checkbox" class="agree"><span>' + line + '</span></label>';
   }).join('');
 }
 document.querySelectorAll('input[name=plan]').forEach(function (r) {
@@ -854,7 +929,7 @@ document.querySelectorAll('.jobTerms').forEach(function (box) {
     CONFIG.job.map(function (line) { return '<li>' + line + '</li>'; }).join('') + '</ul>';
 });
 document.querySelectorAll('[data-go]').forEach(function (btn) {
-  btn.onclick = function () { show(btn.dataset.go); };
+  btn.onclick = function () { moveTo(function () { show(btn.dataset.go); }, true); };
 });
 // Opens the introduction cards again (intro.html).
 $('introNav').onclick = function () { location.href = 'intro.html'; };
@@ -868,14 +943,17 @@ function showStep() {
     s.hidden = (Number(s.dataset.step) !== step);
   });
   $('stepNum').textContent = step;
+  // Progress bar: light one segment per step reached.
+  document.querySelectorAll('#bar i').forEach(function (seg, i) { seg.className = i < step ? 'on' : ''; });
+  $('bar').setAttribute('aria-label', 'Step ' + step + ' of 5');
   $('wizBack').disabled = (step === 1);
   $('wizNext').textContent = (step === 5) ? 'Accept and enter the classroom' : 'Next';
 }
-$('wizBack').onclick = function () { if (step > 1) { step--; showStep(); } };
+$('wizBack').onclick = function () { if (step > 1) moveTo(function () { step--; showStep(); }); };
 $('wizNext').onclick = function () {
   if (step === 2 && !getPlan()) { $('wizMsg').textContent = 'Choose how you want to pay to continue.'; return; }
   $('wizMsg').textContent = '';
-  if (step < 5) { step++; showStep(); return; }
+  if (step < 5) { moveTo(function () { step++; showStep(); }); return; }
   // Last step: every box checked and a name typed.
   const allChecked = [...document.querySelectorAll('.agree')].every(function (b) { return b.checked; });
   const name = $('acceptName').value.trim();
@@ -1003,22 +1081,34 @@ function drawClassroom() {
   const atCheckpoint = course.step === CHECKPOINT;
   const passed = course.done.includes(lv);
 
+  const who = load('bootcamp.name', '');
+  $('classroom').querySelector('h1').textContent = who ? 'Welcome, ' + who : 'Your classroom';
   $('progress').textContent = n === 12 ? 'All 12 levels complete. Present your final project below.' : n + ' of 12 levels complete.';
   $('projectBox').hidden = n < 12;
   const project = load('bootcamp.project', null);
   $('projectMsg').textContent = project ? 'Presented on ' + project.at + '. Astra is reviewing it.' : '';
 
   // Levels
+  // Levels: 12 bars that rise step by step. Full bars are complete, the
+  // blue-violet bar is the open level, dashed bars are locked.
   $('levelList').innerHTML = CONFIG.levels.map(function (title, i) {
     const open = isOpen(i);
-    const label = (i + 1) + (course.done.includes(i) ? ' (complete)' : '') + (open ? '' : ' (opens ' + opensOn(i) + ')');
-    return '<button data-level="' + i + '"' + (open ? '' : ' disabled') + '>' + label + '</button>';
-  }).join(' ');
+    const done = course.done.includes(i);
+    const label = 'Level ' + (i + 1) + ': ' + title + (done ? ', complete' : '') + (open ? '' : ', locked, opens ' + opensOn(i));
+    return '<button data-level="' + i + '"' + (open ? '' : ' disabled') + ' class="' + (done ? 'done' : '') + '"' +
+      ' aria-current="' + (i === lv) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+      '<i style="height:' + (14 + i * 5.4) + '%"></i>' + (i + 1) + '</button>';
+  }).join('');
   $('levelTitle').textContent = 'Level ' + (lv + 1) + ': ' + CONFIG.levels[lv];
 
   // Simulated screen: technology buttons
+  // Technologies already read at this level turn green.
+  if (!course.read) course.read = {};
+  const read = course.read[lv] || [];
+  if (!atCheckpoint && !read.includes(course.step)) { course.read[lv] = read.concat(course.step); saveCourse(); }
   $('tech').innerHTML = CONFIG.tech.map(function (t, i) {
-    return '<button data-step="' + i + '" aria-pressed="' + (i === course.step) + '">' + t + '</button>';
+    const wasRead = (course.read[lv] || []).includes(i);
+    return '<button data-step="' + i + '" class="' + (wasRead ? 'read' : '') + '" aria-pressed="' + (i === course.step) + '">' + t + '</button>';
   }).join('');
 
   // Lesson or checkpoint
@@ -1030,8 +1120,8 @@ function drawClassroom() {
     const shownLevel = (course.simpler && lv > 0) ? lv - 1 : lv;
     $('lessonTitle').textContent = tech + (shownLevel < lv ? ', the simpler version' : ' at level ' + (lv + 1));
     $('stepN').textContent = 'Step ' + (course.step + 1) + ' of ' + (CHECKPOINT + 1);
-    $('lessonText').textContent = 'Lesson: ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
-    $('code').textContent = 'Example code for ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
+    typeLesson('Lesson: ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.',
+      'Example code for ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.');
   }
   $('checkQ').textContent = 'Checkpoint question for level ' + (lv + 1) + ' goes here.';
   $('checkFeedback').textContent = passed ? 'Correct.' + (lv < 11 && !isOpen(lv + 1) ? ' Level ' + (lv + 2) + ' opens on ' + opensOn(lv + 1) + '.' : '') : '';
@@ -1057,6 +1147,31 @@ function drawClassroom() {
 
   $('buildText').textContent = 'Project for level ' + (lv + 1) + ' goes here.';
   $('methodText').textContent = 'The method at level ' + (lv + 1) + ' goes here.';
+}
+
+// Types the lesson out on the simulated screen, a few letters at a time.
+// Shows it all at once when the device asks for less motion.
+let typingKey = '', typingTimer = 0;
+function typeLesson(text, code) {
+  const key = text + code;
+  if (key === typingKey) return;
+  typingKey = key;
+  clearInterval(typingTimer);
+  let n = 0;
+  function put() {
+    $('lessonText').textContent = text.slice(0, n);
+    $('code').textContent = code.slice(0, Math.max(0, n - text.length));
+    $('code').hidden = n <= text.length;
+    $('lessonText').className = 'say' + (n < text.length ? ' cur' : '');
+    $('code').className = n < text.length + code.length && n > text.length ? 'cur' : '';
+  }
+  if (lessMotion.matches) { n = text.length + code.length; put(); return; }
+  put();
+  typingTimer = setInterval(function () {
+    n += 3;
+    if (n >= text.length + code.length) { n = text.length + code.length; clearInterval(typingTimer); }
+    put();
+  }, 20);
 }
 
 $('levelList').onclick = function (e) {
@@ -1160,6 +1275,7 @@ let labUndo = null;
 function drawLab() {
   if (lab.code[lab.kind] === undefined) lab.code[lab.kind] = SAMPLES[lab.kind][0][1];
   $('kindOut').textContent = KIND_NAMES[lab.kind];
+  document.querySelectorAll('.kind').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.kind === lab.kind); });
   $('samples').innerHTML = SAMPLES[lab.kind].map(function (s, i) {
     return '<button data-sample="' + i + '">' + s[0] + '</button>';
   }).join(' ');
@@ -1216,7 +1332,20 @@ function drawCells() {
     return '<div class="cell"><span class="kind">' + esc(c.kind) + '</span><h3>' + esc(c.title) + '</h3>' +
       '<p class="soft small">' + esc(c.at) + '</p><button data-cell="' + i + '">Open</button></div>';
   }).join('') + '<div class="cell" id="blank"><span class="kind">Next</span><p class="soft">Waiting for ' + esc(CONFIG.mentorName) + '\'s next creation</p></div>';
+  // The same cells as database rows, with the blank row on top.
+  $('mtable').innerHTML = '<table><tr><th>id</th><th>kind</th><th>title</th><th>created</th></tr>' +
+    '<tr class="new"><td>' + (posted.length + 1) + '</td><td>blank</td><td>waiting for ' + esc(CONFIG.mentorName) + '</td><td></td></tr>' +
+    posted.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(c.kind) + '</td><td>' + esc(c.title) + '</td><td>' + esc(c.at) + '</td></tr>'; }).reverse().join('') +
+    '</table>';
 }
+// Switch between her space (cells) and the database table.
+$('spaceViews').onclick = function (e) {
+  const b = e.target.closest('[data-sview]');
+  if (!b) return;
+  document.querySelectorAll('[data-sview]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+  $('cells').hidden = b.dataset.sview !== 'space';
+  $('mtable').hidden = b.dataset.sview !== 'table';
+};
 $('cells').onclick = function (e) {
   const b = e.target.closest('[data-cell]');
   if (!b) return;
@@ -1275,6 +1404,7 @@ function astraLog(type, text) {
   drawAstraLog();
 }
 function drawAstraLog() {
+  document.querySelectorAll('.logFilter').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.type === logFilter); });
   const log = load('astra.log', []).filter(function (e) { return logFilter === 'all' || e.type === logFilter; });
   $('astraLog').innerHTML = log.length
     ? log.map(function (e) { return '<li><b>' + (e.type === 'request' ? 'Request' : 'Suggestion') + '</b>, ' + esc(e.at) + ': ' + esc(e.text) + '</li>'; }).join('')
@@ -1282,6 +1412,7 @@ function drawAstraLog() {
 }
 document.querySelectorAll('.logFilter').forEach(function (b) {
   b.onclick = function () { logFilter = b.dataset.type; drawAstraLog(); };
+  b.setAttribute('aria-pressed', b.dataset.type === logFilter);
 });
 window.Astra = { log: astraLog };
 
@@ -1319,6 +1450,9 @@ function drawTuition() {
   $('paid').textContent = money(paid);
   $('left').textContent = money(owed);
   $('weeksOut').textContent = weeks;
+  // Filled squares = weeks actually paid (none until payroll payments have started).
+  const paidWeeks = paid > 0 ? weeks : 0;
+  $('weeks').innerHTML = Array.from({ length: 52 }, function (_, i) { return '<i class="' + (i < paidWeeks ? 'p' : '') + '"></i>'; }).join('');
   const a = load('bootcamp.accepted', null);
   $('agreementOut').textContent = a ? ('Accepted by ' + a.name + ' on ' + a.at + (a.plan ? ', ' + PLAN_NAMES[a.plan] : '') + '.') : 'Not accepted yet.';
   drawPlan();
@@ -1507,10 +1641,69 @@ function checkDatabase() {
 }
 
 // =====================================================================
+// STAR FIELD: the moving stars behind the app, and our signature
+// transition (flying through the universe) when the screen changes.
+// =====================================================================
+const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const sky = $('sky');
+const pen = sky.getContext('2d');
+let warp = 0, skyFrame = 0;
+const stars = Array.from({ length: 190 }, function () {
+  return { x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() * 0.9 + 0.1 };
+});
+function drawSky() {
+  const W = sky.width, H = sky.height, k = Math.max(W, H) * 0.5, speed = 0.0004 + warp * 0.03;
+  pen.fillStyle = '#08090d';
+  pen.fillRect(0, 0, W, H);
+  stars.forEach(function (s) {
+    const fromX = W / 2 + s.x / s.z * k, fromY = H / 2 + s.y / s.z * k;
+    s.z -= speed;
+    if (s.z < 0.06) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; return; }
+    const x = W / 2 + s.x / s.z * k, y = H / 2 + s.y / s.z * k, near = 1 - s.z;
+    pen.strokeStyle = 'rgba(219,226,236,' + (warp ? near : 0.25 + near * 0.6) + ')';
+    pen.lineWidth = (1.3 + near * 1.6) * (W / innerWidth);
+    pen.lineCap = 'round';
+    pen.beginPath(); pen.moveTo(fromX, fromY); pen.lineTo(x + 0.5, y + 0.5); pen.stroke();
+  });
+  warp = Math.max(0, warp - 0.016);
+  if (!lessMotion.matches) skyFrame = requestAnimationFrame(drawSky);
+}
+function sizeSky() {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  sky.width = innerWidth * d;
+  sky.height = innerHeight * d;
+  cancelAnimationFrame(skyFrame);
+  drawSky();
+}
+addEventListener('resize', sizeSky);
+sizeSky();
+
+// Changes the screen with a short fade while the stars speed up.
+// big = a jump to another screen (longer flight); otherwise a wizard step.
+let moving = false;   // true during a transition, so a double tap doesn't skip a step
+function moveTo(change, big) {
+  if (moving) return;
+  const main = document.querySelector('main');
+  function land() {
+    change();
+    scrollTo(0, 0);
+    const title = [...document.querySelectorAll('main h1')].find(function (h) { return h.offsetParent; });
+    if (title) title.focus({ preventScroll: true });
+  }
+  if (lessMotion.matches) { land(); return; }
+  moving = true;
+  warp = big ? 1.5 : 0.7;
+  main.style.transition = 'opacity .22s';
+  main.style.opacity = 0;
+  setTimeout(function () { land(); main.style.opacity = 1; moving = false; }, big ? 1050 : 300);
+}
+
+// =====================================================================
 // START
 // =====================================================================
 $('studentName').value = load('bootcamp.name', '');
 showName();
+show('wizard');
 showStep();
 drawPlan();
 drawClassroom();

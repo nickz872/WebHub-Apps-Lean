@@ -18,8 +18,10 @@ Built by the WebHub Apps team.
 | `supabase/config.jsonc` | Supabase settings kept in code (sign-in redirect URLs and more) |
 | `supabase/migrations/` | Every database change, in order |
 | `supabase/functions/enroll/` | Server code: saves an enrollment and sends the welcome email |
+| `supabase/functions/pay/` | Server code: opens a Stripe Checkout page (card, Link) for what the student owes |
+| `supabase/functions/stripe-webhook/` | Server code: Stripe tells it a payment went through, and it marks the installment paid |
 | `email/` | The welcome email design (HTML and CSS) |
-| `tests/` | Tests for the email and the enrollment flow (`npm test`) |
+| `tests/` | Tests for the email, the enrollment flow and payments (`npm test`) |
 
 ## How to run it
 
@@ -95,7 +97,7 @@ Safety built in:
 - A failed email never removes the enrollment. Accepting again, or calling
   the function again, retries safely.
 - The money terms of a saved enrollment can't be changed or deleted.
-- Nothing here charges money or starts a payroll deduction.
+- Enrolling charges nothing and never starts a payroll deduction. Paying is a separate step (see Payments with Stripe).
 - The Sneak Peek ($0, 3 days) is not part of this flow and has no agreement email.
 - The friends-and-testers pilot stays separate from the four public options
   (Sneak Peek, Independent Learner, Introductory Partner, Standard Partner).
@@ -112,6 +114,78 @@ Safety built in:
 | `ANNUAL_RENEWAL_TERMS` | The exact renewal wording for the Independent Learner package. Until it is set, that package can't be chosen. |
 | `APP_ORIGINS` | Optional. Sites allowed to call the function. Default `https://webhub-apps-lean.vercel.app` |
 
+## Payments with Stripe (card and Link)
+
+Students pay on Stripe's own secure Checkout page. Stripe shows card, Link
+(Stripe's saved-details wallet) and any other payment method turned on in
+the Stripe dashboard. WebHub Apps never sees a card number.
+
+What each package pays:
+
+| Package | What the student pays in the app |
+| --- | --- |
+| Introductory Partner | $250, then $250 one week later. The student taps Pay for each one in My tuition. No card is saved and nothing is charged automatically. |
+| Independent Learner | $49 once, for one year of access. It does not renew by itself. |
+| Standard Partner | Nothing at enrollment, so there is no Pay button. |
+
+How it works:
+
+1. The student taps **Pay** in My tuition. The page calls the Edge Function
+   **pay** (`supabase/functions/pay/`). It checks who is signed in, finds the
+   next installment their saved enrollment owes, and opens a Stripe Checkout
+   page for that amount. The page never sends a price.
+2. The student pays on Stripe and comes back to the app.
+3. Stripe tells the Edge Function **stripe-webhook**
+   (`supabase/functions/stripe-webhook/`). It checks Stripe's signature, then
+   marks the installment paid in the `payments` table. Only this step marks
+   anything paid, so coming back to the page never does.
+
+Safety built in:
+
+- Prices live on the server (`supabase/functions/_shared/payments.mjs`) and
+  the database refuses any other amount.
+- Each installment can be paid once. Tapping Pay twice opens the same Stripe
+  page. If a student still manages to pay twice, the payment is flagged on the
+  Approval page so you can refund one.
+- A paid payment can't go back to unpaid, can't be changed and can't be
+  deleted. Refunds and disputes made in Stripe show up on the Approval page.
+- Bank methods that take days show "Processing" until the money arrives.
+- Stripe metadata holds only IDs, never names or email addresses.
+- With no Stripe key set, Pay answers "Payments are not switched on yet" and
+  nothing is charged.
+- Test mode or real money is decided by which Stripe keys you set. Payments
+  made with test keys show "(Stripe test mode)" in the app.
+- The paid packages are still proposals pending legal review.
+
+### Switching payments on (test mode first)
+
+1. Stripe: create a restricted key with **Checkout Sessions: Write** at
+   https://dashboard.stripe.com/test/apikeys
+2. Stripe: check that Link is on at
+   https://dashboard.stripe.com/test/settings/payment_methods
+3. Stripe: add a webhook endpoint at
+   https://dashboard.stripe.com/test/webhooks with the address
+   `https://cxkecramrkwdgkmqieer.supabase.co/functions/v1/stripe-webhook`
+   and these events: `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `charge.refunded`,
+   `charge.dispute.created`. Copy its signing secret (starts with `whsec_`).
+4. Supabase: add `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` at
+   https://supabase.com/dashboard/project/cxkecramrkwdgkmqieer/functions/secrets
+5. Pay with a Stripe test card (4242 4242 4242 4242, any future date, any
+   CVC) and check that My tuition shows "Paid (Stripe test mode)".
+
+Test payments stay on record, marked test mode, so try it with a test
+student account, not a real student's.
+
+For real money, repeat steps 1 to 4 in live mode (the same dashboard pages
+without `/test`) once the Stripe account is activated, and replace both
+secrets.
+
+Both functions check the caller themselves, so they are deployed with
+"Verify JWT" off: **pay** checks the student's sign-in token, and
+**stripe-webhook** checks Stripe's signature.
+
 ## Tests
 
 On a computer with Node.js 20 or later, in this folder:
@@ -120,8 +194,9 @@ On a computer with Node.js 20 or later, in this folder:
 npm test
 ```
 
-This runs Athena's 19 email tests and the enrollment tests. They use a
-pretend database and a pretend email service, so nothing is sent.
+This runs Athena's 19 email tests, the enrollment tests and the payment tests. They use a
+pretend database, a pretend email service and a pretend Stripe, so
+nothing is sent or charged.
 If you change `email/welcome.html` or `email/email.css`, run
 `npm run build:email` first.
 

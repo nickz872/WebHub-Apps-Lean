@@ -50,12 +50,13 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="wrap">
 
 <!-- ================= 0. HEADER AND NAVIGATION ================= -->
 <header>
   <h1>WebHub Apps Bootcamp</h1>
   <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
-  <nav>
+  <nav id="nav" class="row">
     <button data-go="signin">Sign in</button>
     <button data-go="wizard">Enroll</button>
     <button data-go="classroom">Classroom</button>
@@ -71,7 +72,7 @@
 <main>
 
 <!-- ================= S. SIGN IN ================= -->
-<section class="screen" id="signin" hidden>
+<section class="screen panel stackv" id="signin" hidden>
   <h2>Sign in</h2>
   <p>We'll email you a link. Tap it to sign in, no password needed.</p>
   <div id="signedIn" hidden>
@@ -81,13 +82,13 @@
   </div>
   <form id="signinForm">
     <label>Email <input id="signinEmail" type="email" autocomplete="email"></label>
-    <button type="submit">Email me a sign-in link</button>
+    <button type="submit" class="go">Email me a sign-in link</button>
   </form>
   <p id="signinMsg"></p>
 </section>
 
 <!-- ================= 1. ONBOARDING WIZARD ================= -->
-<section class="screen" id="wizard">
+<section class="screen panel stackv" id="wizard">
   <h2>Onboarding</h2>
   <p>Step <span id="stepNum">1</span> of 5</p>
 
@@ -169,13 +170,13 @@
 
   <p>
     <button id="wizBack">Back</button>
-    <button id="wizNext">Next</button>
+    <button id="wizNext" class="go">Next</button>
   </p>
   <p id="wizMsg" class="todo"></p>
 </section>
 
 <!-- ================= 2. CLASSROOM ================= -->
-<section class="screen" id="classroom" hidden>
+<section class="screen panel stackv" id="classroom" hidden>
   <h2>Your classroom</h2>
   <p>Hi <span class="nameOut">student</span>. <span id="progress">0 of 12 levels complete.</span></p>
 
@@ -185,27 +186,29 @@
   <h3 id="levelTitle">Level 1</h3>
 
   <!-- The simulated screen: one button per technology, then the checkpoint -->
-  <div class="box" id="screenBox">
-    <div id="techList"></div>
+  <div id="screen"><div class="glass">
+    <div id="tech"></div>
 
-    <div id="lessonBox">
+    <div id="lessonBox" class="lesson">
       <h4 id="lessonTitle">HTML at level 1</h4>
       <p id="stepN">Step 1 of 9</p>
       <p id="lessonText">Lesson text goes here.</p>
-      <pre id="lessonCode">Example code goes here.</pre>
+      <pre id="code">Example code goes here.</pre>
       <p class="todo">TODO next milestone: Astra .3 writes this lesson for the student's level, typed out on the screen.</p>
     </div>
 
-    <div id="checkBox" hidden>
+    <div id="checkBox" class="lesson" hidden>
       <h4>Checkpoint</h4>
       <p>Last step of this level</p>
       <p id="checkQ">Checkpoint question goes here.</p>
-      <button class="answer" data-right="1">Answer A (right)</button>
-      <button class="answer">Answer B</button>
-      <button class="answer">Answer C</button>
+      <div class="opts">
+        <button class="answer" data-right="1">Answer A (right)</button>
+        <button class="answer">Answer B</button>
+        <button class="answer">Answer C</button>
+      </div>
       <p id="checkFeedback"></p>
     </div>
-  </div>
+  </div></div>
   <p>
     <button id="prevStep">Back</button>
     <button id="nextStep">Next</button>
@@ -229,7 +232,7 @@
   <div id="tutor">
     <h3>Ask your mentor, <span class="mentorName">Astra .3</span></h3>
     <p>Engine: <span class="mentorEngine"></span></p>
-    <div id="chatLog"></div>
+    <div id="chatLog" class="chat"></div>
     <p>
       <button class="quickAsk">Give me an example</button>
       <button class="quickAsk">Why does this matter?</button>
@@ -237,7 +240,7 @@
     </p>
     <form id="chatForm">
       <label>Your question <input id="chatInput" type="text"></label>
-      <button type="submit">Ask</button>
+      <button type="submit" class="go">Ask</button>
     </form>
     <p class="todo">TODO next milestone: send the question to a server function that calls OpenAI. The key stays on the server, never in this page.</p>
   </div>
@@ -248,16 +251,16 @@
     <p>You finished all 12 levels. Present your project: Astra reviews it and recommends whether you're ready, and WebHub Apps makes the decision.</p>
     <label>Project link <input id="projectLink" type="url" placeholder="https://"></label>
     <label>What it does <textarea id="projectNote" rows="3"></textarea></label>
-    <button id="projectSend">Present my project</button>
+    <button id="projectSend" class="go">Present my project</button>
     <p id="projectMsg"></p>
   </div>
 
   <h3>The 10 milestones of Bare Skeleton Linear Development</h3>
-  <ol id="milestoneList"></ol>
+  <ol id="milestoneList" class="ms"></ol>
 </section>
 
 <!-- ================= 3. CODE LAB ================= -->
-<section class="screen" id="lab" hidden>
+<section class="screen panel stackv" id="lab" hidden>
   <h2>Code lab</h2>
   <p>Paste your code, tap Run and see it live.</p>
   <p>
@@ -267,14 +270,14 @@
   </p>
   <label>Your code <textarea id="labCode" rows="10" spellcheck="false"></textarea></label>
   <p>
-    <button id="labRun">Run</button>
+    <button id="labRun" class="go">Run</button>
     <button id="labClear">Clear</button>
     <button id="labUndo" hidden>Bring my code back</button>
   </p>
   <p id="labMsg">Tap Run to see your code live.</p>
   <h3>Live screen</h3>
   <!-- allow-scripts lets pasted code run, but only inside this frame. -->
-  <iframe id="live" sandbox="allow-scripts allow-forms" title="Live result of your code"></iframe>
+  <div class="pc"><iframe id="live" sandbox="allow-scripts allow-forms" title="Live result of your code"></iframe></div>
   <h3>Start from an example</h3>
   <div id="samples"></div>
   <p>Code runs only on this device, so don't paste passwords or keys.</p>
@@ -282,11 +285,11 @@
 </section>
 
 <!-- ================= 4. MENTOR SPACE ================= -->
-<section class="screen" id="space" hidden>
+<section class="screen panel stackv" id="space" hidden>
   <h2>Mentor Space</h2>
   <p><span class="mentorName">Astra .3</span>'s own area. It starts blank and fills itself as she creates: apps, websites, announcements or ideas.</p>
-  <div id="cellGrid" class="cells"></div>
-  <div class="box" id="cellOpen" hidden>
+  <div id="cells"></div>
+  <div class="cell open" id="cellOpen" hidden>
     <h3 id="cellTitle"></h3>
     <p id="cellMeta"></p>
     <!-- sandbox="allow-scripts" runs Astra's app inside the frame only. -->
@@ -299,7 +302,7 @@
 </section>
 
 <!-- ================= 5. MY TUITION ================= -->
-<section class="screen" id="tuition" hidden>
+<section class="screen panel stackv" id="tuition" hidden>
   <h2>My tuition</h2>
   <p>Your plan: <b id="planOut2">not chosen yet</b></p>
 
@@ -340,7 +343,7 @@
 </section>
 
 <!-- ================= 7. APPROVAL PAGE (FOUNDER) ================= -->
-<section class="screen" id="approval" hidden>
+<section class="screen panel stackv" id="approval" hidden>
   <h2>Approval page</h2>
   <p>For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
   <p class="todo">TODO Milestone 2: only the founder's account can open this page.</p>
@@ -378,7 +381,7 @@
 </section>
 
 <!-- ================= 7. ADMIN (admins only) ================= -->
-<section class="screen" id="admin" hidden>
+<section class="screen panel stackv" id="admin" hidden>
   <h2>Admin</h2>
   <p id="adminMsg"></p>
   <h3>Cohorts</h3>
@@ -386,7 +389,7 @@
   <form id="cohortForm">
     <label>Cohort name <input id="cohortName" type="text" maxlength="100"></label>
     <label>Start date <input id="cohortStart" type="date"></label>
-    <button type="submit">Add cohort</button>
+    <button type="submit" class="go">Add cohort</button>
   </form>
   <h3>People</h3>
   <p>Change a role or a cohort and it saves right away.</p>
@@ -394,7 +397,7 @@
 </section>
 
 <!-- ================= 6. SYSTEM CHECK (HEALTH PIPE) ================= -->
-<section class="screen" id="health" hidden>
+<section class="screen panel stackv" id="health" hidden>
   <h2>System check</h2>
   <ul id="healthList"></ul>
   <h3>Developer tools (remove before launch)</h3>
@@ -408,6 +411,7 @@
 <footer>
   <p>Built by the WebHub Apps team.</p>
 </footer>
+</div>
 
 <!-- Supabase: the JavaScript library, then this app's public settings. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
@@ -870,9 +874,9 @@ function drawClassroom() {
   $('levelTitle').textContent = 'Level ' + (lv + 1) + ': ' + CONFIG.levels[lv];
 
   // Simulated screen: technology buttons
-  $('techList').innerHTML = CONFIG.tech.map(function (t, i) {
-    return '<button data-step="' + i + '">' + t + (i === course.step ? ' (on screen)' : '') + '</button>';
-  }).join(' ');
+  $('tech').innerHTML = CONFIG.tech.map(function (t, i) {
+    return '<button data-step="' + i + '" aria-pressed="' + (i === course.step) + '">' + t + '</button>';
+  }).join('');
 
   // Lesson or checkpoint
   $('lessonBox').hidden = atCheckpoint;
@@ -884,7 +888,7 @@ function drawClassroom() {
     $('lessonTitle').textContent = tech + (shownLevel < lv ? ', the simpler version' : ' at level ' + (lv + 1));
     $('stepN').textContent = 'Step ' + (course.step + 1) + ' of ' + (CHECKPOINT + 1);
     $('lessonText').textContent = 'Lesson: ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
-    $('lessonCode').textContent = 'Example code for ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
+    $('code').textContent = 'Example code for ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.';
   }
   $('checkQ').textContent = 'Checkpoint question for level ' + (lv + 1) + ' goes here.';
   $('checkFeedback').textContent = passed ? 'Correct.' + (lv < 11 && !isOpen(lv + 1) ? ' Level ' + (lv + 2) + ' opens on ' + opensOn(lv + 1) + '.' : '') : '';
@@ -916,7 +920,7 @@ $('levelList').onclick = function (e) {
   const b = e.target.closest('[data-level]');
   if (b) { course.level = Number(b.dataset.level); course.step = 0; saveCourse(); drawClassroom(); }
 };
-$('techList').onclick = function (e) {
+$('tech').onclick = function (e) {
   const b = e.target.closest('[data-step]');
   if (b) { course.step = Number(b.dataset.step); saveCourse(); drawClassroom(); }
 };
@@ -951,7 +955,7 @@ $('repeatLevel').onclick = function () {
   course.step = 0;
   saveCourse(); drawClassroom();
 };
-$('milestoneList').innerHTML = CONFIG.milestones.map(function (m) { return '<li>' + m + '</li>'; }).join('');
+$('milestoneList').innerHTML = CONFIG.milestones.map(function (m, i) { return '<li><b>' + (i + 1) + '</b><span>' + m + '</span></li>'; }).join('');
 
 // ---- Final project ----
 $('projectSend').onclick = function () {
@@ -969,6 +973,7 @@ document.querySelectorAll('.mentorEngine').forEach(function (el) { el.textConten
 function addChat(who, text) {
   const p = document.createElement('p');
   p.textContent = who + ': ' + text;   // textContent keeps typed text as plain text
+  if (who === 'You') p.className = 'me';
   $('chatLog').appendChild(p);
 }
 // Astra introduces herself the first time the classroom opens.
@@ -1064,11 +1069,12 @@ function setCells(cells) { save('space.cells', cells); }
 
 function drawCells() {
   const posted = getCells().filter(function (c) { return c.status === 'posted'; });
-  $('cellGrid').innerHTML = posted.map(function (c, i) {
-    return '<button class="cell" data-cell="' + i + '"><b>' + esc(c.title) + '</b><br><small>' + esc(c.kind) + ', ' + esc(c.at) + '</small></button>';
-  }).join('') + '<div class="cell blank">Waiting for ' + esc(CONFIG.mentorName) + '\'s next creation</div>';
+  $('cells').innerHTML = posted.map(function (c, i) {
+    return '<div class="cell"><span class="kind">' + esc(c.kind) + '</span><h3>' + esc(c.title) + '</h3>' +
+      '<p class="soft small">' + esc(c.at) + '</p><button data-cell="' + i + '">Open</button></div>';
+  }).join('') + '<div class="cell" id="blank"><span class="kind">Next</span><p class="soft">Waiting for ' + esc(CONFIG.mentorName) + '\'s next creation</p></div>';
 }
-$('cellGrid').onclick = function (e) {
+$('cells').onclick = function (e) {
   const b = e.target.closest('[data-cell]');
   if (!b) return;
   const c = getCells().filter(function (x) { return x.status === 'posted'; })[Number(b.dataset.cell)];

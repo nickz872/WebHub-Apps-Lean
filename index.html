@@ -141,7 +141,7 @@
       <label class="pick panel"><input type="radio" name="plan" value="intro"><span><b>Introductory Partner: $500.</b> Learn alongside WebHub Apps with hands-on guidance and flexible attendance, in coworking or home-based sessions. Two weekly payments of $250, and no later tuition deductions from payroll. Employment opportunities are considered separately and are not guaranteed. <span id="introWindow" class="soft"></span></span></label>
       <label class="pick panel"><input type="radio" name="plan" value="standard"><span><b>Standard Partner: $3,500 deferred tuition.</b> Start learning without an upfront payment: $0 when you enroll. Tuition payments begin only after you start paid employment with WebHub Apps and separately authorize payroll deductions. No employment means no tuition obligation. Employment is not guaranteed.</span></label>
     </div>
-    <p class="todo">TODO Milestone 7: the introductory offer is paid with Stripe (2 weekly charges).</p>
+    <p class="soft small">Paid packages are paid securely with Stripe (card, Link and other methods) from My tuition after you enroll.</p>
   </div>
 
   <!-- Step 3: Weekly payments -->
@@ -384,9 +384,8 @@
       <tr><td>2</td><td>$250.00</td><td id="due2">One week later</td><td id="inst2">Not paid</td></tr>
     </table>
     </div>
-    <div class="row"><button id="payInstallment" disabled>Pay next installment</button></div>
+    <div class="row"><button id="payInstallment" disabled>Pay $250 now</button></div>
     <p class="soft">There is no other tuition, and nothing is taken from a future paycheck.</p>
-    <p class="todo">TODO Milestone 7: Stripe takes the 2 weekly payments and marks each one paid.</p>
   </div>
 
   <div class="planStandard stackv">
@@ -412,9 +411,14 @@
       <div><span>Access starts</span><b id="accessStart">Set when you enroll</b></div>
       <div><span>Access ends</span><b id="accessEnd">Set when you enroll</b></div>
       <div><span>Renewal</span><b id="accessRenewal">Set when you enroll</b></div>
+      <div><span>Payment</span><b id="annualStatus">Not paid</b></div>
     </div>
+    <div class="row"><button id="payAnnual" disabled>Pay $49 now</button></div>
     <p class="soft">For learning only. It doesn't include a job or job placement.</p>
   </div>
+
+  <p id="payMsg" class="panel" role="status" hidden></p>
+  <p class="soft small payNote" hidden>You pay on Stripe's secure page, with a card, Link or another method Stripe offers. WebHub Apps never sees your card number.</p>
 
   <div class="jobTerms panel"></div>
 
@@ -485,6 +489,11 @@
     <h3>Welcome emails</h3>
     <ul id="outboxList"></ul>
   </div>
+
+  <div class="panel stackv" style="gap:10px">
+    <h3>Payments (Stripe)</h3>
+    <ul id="paymentList"></ul>
+  </div>
 </section>
 
 <!-- ================= 7. ADMIN (admins only) ================= -->
@@ -525,7 +534,7 @@
 </main>
 
 <footer>
-  <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
+  <p class="todo">Milestone 1 skeleton. Astra and payroll connect in later milestones.</p>
   <p>Built by the WebHub Apps team.</p>
 </footer>
 </div>
@@ -745,16 +754,28 @@ async function loadProfile() {
 // =====================================================================
 let myEnrollment = null;
 let allEnrollments = [];
+let myPayments = [];      // this student's installments (payments table)
+let allPayments = [];     // everyone's, for admins
 async function loadEnrollment() {
   myEnrollment = null;
   allEnrollments = [];
+  myPayments = [];
+  allPayments = [];
   if (supabaseClient && currentUser) {
     const mine = await supabaseClient.from('enrollments')
       .select('id, package_key, amount_cents, access_starts_on, access_ends_on, renewal_terms, first_due_on, second_due_on, welcome_message_id, confirmed_at')
       .eq('student_id', currentUser.id).eq('status', 'confirmed').maybeSingle();
     // Before the enrollments table exists this read fails quietly.
     if (!mine.error) myEnrollment = mine.data;
+    const paid = await supabaseClient.from('payments')
+      .select('installment, amount_cents, status, paid_at, livemode')
+      .eq('student_id', currentUser.id).order('installment');
+    if (!paid.error) myPayments = paid.data || [];
     if (isAdmin()) {
+      const allPaid = await supabaseClient.from('payments')
+        .select('installment, amount_cents, status, paid_at, livemode, needs_review, enrollments(student_name, package_key)')
+        .order('created_at', { ascending: false }).limit(200);
+      if (!allPaid.error) allPayments = allPaid.data || [];
       const all = await supabaseClient.from('enrollments')
         .select('id, student_name, package_key, welcome_message_id, welcome_last_error, confirmed_at')
         .order('confirmed_at', { ascending: false }).limit(200);
@@ -996,6 +1017,8 @@ async function confirmEnrollment(name) {
     at: new Date().toLocaleDateString('en-US', { dateStyle: 'long' })
   };
   save('bootcamp.accepted', accepted);
+  if (plan === 'intro') notice += ' Your first $250 is due now: open My tuition and tap Pay.';
+  if (plan === 'annual') notice += ' Open My tuition and tap Pay to pay $49 for your year of access.';
   $('enrollNotice').textContent = notice;
   $('enrollNotice').hidden = false;
   await loadEnrollment();
@@ -1452,12 +1475,108 @@ function drawTuition() {
   $('weeksOut').textContent = weeks;
   // Filled squares = weeks actually paid (none until payroll payments have started).
   const paidWeeks = paid > 0 ? weeks : 0;
+  drawPayments();
   $('weeks').innerHTML = Array.from({ length: 52 }, function (_, i) { return '<i class="' + (i < paidWeeks ? 'p' : '') + '"></i>'; }).join('');
   const a = load('bootcamp.accepted', null);
   $('agreementOut').textContent = a ? ('Accepted by ' + a.name + ' on ' + a.at + (a.plan ? ', ' + PLAN_NAMES[a.plan] : '') + '.') : 'Not accepted yet.';
   drawPlan();
 }
 $('weeksPaid').oninput = drawTuition;
+
+// =====================================================================
+// PAYMENTS WITH STRIPE
+// Tapping Pay asks the "pay" Edge Function for a Stripe Checkout page and
+// opens it. The server sets the amount. Stripe shows card, Link and the
+// other methods turned on in the Stripe dashboard. Only Stripe's message
+// to the server (the "stripe-webhook" function) marks a payment paid, so
+// coming back to this page never does.
+// =====================================================================
+const PAYMENT_WORDS = { unpaid: 'Not paid', processing: 'Processing (bank payment)', paid: 'Paid', refunded: 'Refunded' };
+
+function paymentStatus(installment) {
+  const p = myPayments.find(function (x) { return x.installment === installment; });
+  if (!p) return 'Not paid';
+  let text = PAYMENT_WORDS[p.status] || p.status;
+  if (p.status === 'paid' && p.paid_at) text += ' on ' + new Date(p.paid_at).toLocaleDateString('en-US', { dateStyle: 'medium' });
+  if (p.livemode === false) text += ' (Stripe test mode)';
+  return text;
+}
+
+function drawPayments() {
+  const pkg = myEnrollment ? myEnrollment.package_key : null;
+  const isPaid = function (n) { return myPayments.some(function (x) { return x.installment === n && (x.status === 'paid' || x.status === 'refunded'); }); };
+  const busy = myPayments.some(function (x) { return x.status === 'processing'; });
+  $('inst1').textContent = paymentStatus(1);
+  $('inst2').textContent = paymentStatus(2);
+  $('annualStatus').textContent = paymentStatus(1);
+  // Introductory: pay installment 1, then 2.
+  const introNext = pkg === 'introductory' && !busy ? (!isPaid(1) ? 1 : !isPaid(2) ? 2 : 0) : 0;
+  $('payInstallment').disabled = !introNext;
+  $('payInstallment').textContent = introNext ? 'Pay $250 now (payment ' + introNext + ' of 2)'
+    : pkg === 'introductory' && isPaid(1) && isPaid(2) ? 'All paid' : 'Pay $250 now';
+  // Independent Learner: one payment.
+  $('payAnnual').disabled = !(pkg === 'annual' && !busy && !isPaid(1));
+  $('payAnnual').textContent = pkg === 'annual' && isPaid(1) ? 'Paid' : 'Pay $49 now';
+  document.querySelector('.payNote').hidden = !(pkg === 'introductory' || pkg === 'annual');
+}
+
+function paidCount() {
+  return myPayments.filter(function (x) { return x.status === 'paid'; }).length;
+}
+
+function showPayMsg(text) {
+  $('payMsg').textContent = text;
+  $('payMsg').hidden = !text;
+}
+
+async function startPayment(btn) {
+  if (!supabaseClient || !currentUser) { showPayMsg('Sign in first.'); return; }
+  btn.disabled = true;
+  showPayMsg('Opening the secure payment page...');
+  const result = await supabaseClient.functions.invoke('pay', { body: {} });
+  if (result.error) {
+    let reply = null;
+    try { reply = await result.error.context.json(); } catch (e) { /* no JSON reply */ }
+    showPayMsg(reply && reply.error ? reply.error : 'We could not open the payment page. Nothing was charged. Please try again.');
+    btn.disabled = false;
+    return;
+  }
+  if (result.data && result.data.url) {
+    // Remember how many payments were paid, to notice the new one on the way back.
+    save('bootcamp.paidCount', paidCount());
+    location.assign(result.data.url);
+    return;
+  }
+  if (result.data && result.data.paid) showPayMsg('That payment is already done. Thank you!');
+  await loadEnrollment();
+}
+$('payInstallment').onclick = function () { startPayment($('payInstallment')); };
+$('payAnnual').onclick = function () { startPayment($('payAnnual')); };
+
+// Coming back from Stripe (?payment=done or ?payment=cancelled).
+const paymentReturn = new URLSearchParams(location.search).get('payment');
+if (paymentReturn) {
+  history.replaceState(null, '', location.pathname);
+  setTimeout(function () {
+    show('tuition');
+    if (paymentReturn === 'cancelled') { showPayMsg('No payment was taken. You can pay whenever you are ready.'); return; }
+    showPayMsg('Thank you! Stripe is confirming your payment. It shows as Paid here in a moment.');
+    // Stripe's confirmation usually arrives within seconds: look a few times.
+    const before = load('bootcamp.paidCount', 0);
+    let tries = 0;
+    const timer = setInterval(async function () {
+      tries++;
+      await loadEnrollment();
+      const received = paidCount() > before;
+      if (received || tries >= 10) {
+        clearInterval(timer);
+        forget('bootcamp.paidCount');
+        showPayMsg(received ? 'Payment received. Thank you!' : 'Your payment is still being confirmed. Check back in a few minutes. You were not charged twice.');
+      }
+    }, 3000);
+  }, 0);
+}
+
 
 // A student who disagrees with a decision writes to the founder.
 function drawDisputes() {
@@ -1533,6 +1652,15 @@ function drawApproval() {
       return '<li>' + esc(en.student_name) + ', ' + esc(en.package_key) + ': ' +
         (en.welcome_message_id ? 'sent' : 'not sent yet' + (en.welcome_last_error ? ' (' + esc(en.welcome_last_error) + ')' : '')) + '</li>';
     }).join('') : '<li>No enrollments yet.</li>';
+
+  // Payments (admins only).
+  $('paymentList').innerHTML = !isAdmin() ? '<li>Sign in as an admin to see payments.</li>'
+    : allPayments.length ? allPayments.map(function (p) {
+      const e = p.enrollments || {};
+      return '<li>' + esc(e.student_name || 'Student') + ', ' + esc(e.package_key || '') + ' payment ' + esc(p.installment) + ': ' +
+        money(p.amount_cents) + ', ' + esc(PAYMENT_WORDS[p.status] || p.status) + (p.livemode === false ? ' (test mode)' : '') +
+        (p.needs_review ? '<br><b>Needs review:</b> ' + esc(p.needs_review) : '') + '</li>';
+    }).join('') : '<li>No payments yet.</li>';
 }
 
 $('cohortSave').onclick = function () {

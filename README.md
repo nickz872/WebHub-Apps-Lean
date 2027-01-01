@@ -12,7 +12,7 @@ Built by the WebHub Apps team.
 | --- | --- |
 | `intro.html` | The introduction: 7 cards a new visitor swipes through before the app opens |
 | `index.html` | The whole app: sign-in, enrollment wizard (3 paid packages), classroom, Code lab, Mentor Space, My tuition, Approval page, Admin, System check |
-| `styles.css` | The look, built from the WebHub Apps glass kit |
+| `styles.css` | The look: space black and chrome, laid out like the WebHub_Apps_Bootcamp demo UI |
 | `config.js` | Public Supabase settings (project URL and publishable key). No secrets. |
 | `.env.example` | List of env values. Copy to `.env.local` for server code later; git ignores it. |
 | `supabase/config.jsonc` | Supabase settings kept in code (sign-in redirect URLs and more) |

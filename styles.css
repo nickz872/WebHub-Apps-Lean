@@ -135,3 +135,13 @@ label.pick:has(input:checked){border:2px solid var(--hot)}
 .chips [aria-pressed=true]{background:var(--chrome);color:#0b0d12;border-color:var(--chrome);font-weight:700}
 #cellOpen{margin-top:4px}
 footer .todo{margin-bottom:6px}
+
+/* ========== Fit the screen (100vh), no scroll bar ========== */
+/* The page itself never scrolls: it is exactly one screen tall.
+   100dvh follows the phone's real visible height (the address bar on
+   iPhone Safari); 100vh is the fallback for older browsers.
+   When a screen holds more than fits, it scrolls inside the app,
+   with the scroll bar hidden. */
+html,body{height:100%;overflow:hidden}
+.wrap{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wrap::-webkit-scrollbar{display:none}

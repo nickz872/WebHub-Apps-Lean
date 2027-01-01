@@ -92,7 +92,7 @@
     <button data-go="lab">Code lab</button>
     <button data-go="space">Mentor Space</button>
     <button data-go="tuition">My tuition</button>
-    <button data-go="approval" id="approvalNav" disabled>Approval (founder)</button>
+    <button data-go="approval">Approval (founder)</button>
     <button data-go="admin" id="adminNav" hidden>Admin</button>
     <button data-go="health">System check</button>
   </nav>
@@ -439,7 +439,7 @@
     <h1 tabindex="-1">Approval page</h1>
     <p class="soft">For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
   </div>
-  <p class="todo">Only admins can approve a waiting announcement.</p>
+  <p class="todo">TODO Milestone 2: only the founder's account can open this page.</p>
 
   <div class="panel stackv">
     <h3>1. Cohort dates</h3>
@@ -653,8 +653,9 @@ function show(screenId) {
   if (screenId === 'admin') drawAdmin();
   if (screenId === 'tuition') drawTuition();
   if (screenId === 'classroom') { drawClassroom(); greetStudent(); }
-  if (screenId === 'approval') drawApproval();
   if (screenId === 'space' || screenId === 'approval') loadMentorSpace();
+  if (screenId === 'approval') drawApproval();
+  if (screenId === 'space') drawCells();
 }
 
 // =====================================================================
@@ -711,6 +712,8 @@ function drawSignIn() {
 // The database makes the profile the first time someone signs in.
 // =====================================================================
 let profile = null;
+const approvalNav = document.querySelector('[data-go="approval"]');
+approvalNav.disabled = true;
 
 async function loadProfile() {
   const user = currentUser;
@@ -772,7 +775,7 @@ function drawProfile() {
     ? profile.cohorts.name + ' (starts ' + profile.cohorts.starts_on + ')'
     : 'not assigned yet';
   $('adminNav').hidden = !isAdmin();
-  $('approvalNav').disabled = !isAdmin();
+  approvalNav.disabled = !isAdmin();
   // Not an admin (or signed out): clear any admin data left on the page.
   if (!isAdmin()) {
     $('cohortList').innerHTML = '';
@@ -1528,6 +1531,8 @@ $('disputeSend').onclick = function () {
 // =====================================================================
 function drawApproval() {
   if (!isAdmin()) return;
+  const note = $('approval').querySelector('.todo');
+  if (note) note.textContent = 'Only admins can approve a waiting announcement.';
   // 1. Cohort dates
   const cohort = load('founder.cohort', { start: '', gap: CONFIG.cohortGap });
   $('cohortStartIn').value = cohort.start;

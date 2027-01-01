@@ -1686,7 +1686,7 @@ function moveTo(change, big) {
   const main = document.querySelector('main');
   function land() {
     change();
-    scrollTo(0, 0);
+    document.querySelector('.wrap').scrollTop = 0;   // the app scrolls inside .wrap, not the page
     const title = [...document.querySelectorAll('main h1')].find(function (h) { return h.offsetParent; });
     if (title) title.focus({ preventScroll: true });
   }

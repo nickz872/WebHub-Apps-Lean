@@ -1450,7 +1450,9 @@ function drawTuition() {
   $('paid').textContent = money(paid);
   $('left').textContent = money(owed);
   $('weeksOut').textContent = weeks;
-  $('weeks').innerHTML = Array.from({ length: 52 }, function (_, i) { return '<i class="' + (i < weeks ? 'p' : '') + '"></i>'; }).join('');
+  // Filled squares = weeks actually paid (none until payroll payments have started).
+  const paidWeeks = paid > 0 ? weeks : 0;
+  $('weeks').innerHTML = Array.from({ length: 52 }, function (_, i) { return '<i class="' + (i < paidWeeks ? 'p' : '') + '"></i>'; }).join('');
   const a = load('bootcamp.accepted', null);
   $('agreementOut').textContent = a ? ('Accepted by ' + a.name + ' on ' + a.at + (a.plan ? ', ' + PLAN_NAMES[a.plan] : '') + '.') : 'Not accepted yet.';
   drawPlan();
@@ -1678,7 +1680,9 @@ sizeSky();
 
 // Changes the screen with a short fade while the stars speed up.
 // big = a jump to another screen (longer flight); otherwise a wizard step.
+let moving = false;   // true during a transition, so a double tap doesn't skip a step
 function moveTo(change, big) {
+  if (moving) return;
   const main = document.querySelector('main');
   function land() {
     change();
@@ -1687,10 +1691,11 @@ function moveTo(change, big) {
     if (title) title.focus({ preventScroll: true });
   }
   if (lessMotion.matches) { land(); return; }
+  moving = true;
   warp = big ? 1.5 : 0.7;
   main.style.transition = 'opacity .22s';
   main.style.opacity = 0;
-  setTimeout(function () { land(); main.style.opacity = 1; }, big ? 1050 : 300);
+  setTimeout(function () { land(); main.style.opacity = 1; moving = false; }, big ? 1050 : 300);
 }
 
 // =====================================================================

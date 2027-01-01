@@ -477,6 +477,9 @@
   "functions": {
     "enroll": {
       "verify_jwt": false
+    },
+    "mentor-space-add": {
+      "verify_jwt": true
     }
   },
 

@@ -10,6 +10,7 @@ Built by the WebHub Apps team.
 
 | File | What it does |
 | --- | --- |
+| `intro.html` | The introduction: 7 cards a new visitor swipes through before the app opens |
 | `index.html` | The whole app: sign-in, enrollment wizard, classroom, Code lab, Mentor Space, My tuition, Approval page, Admin, System check |
 | `styles.css` | The look, built from the WebHub Apps glass kit |
 | `config.js` | Public Supabase settings (project URL and publishable key). No secrets. |
@@ -46,6 +47,14 @@ Built with Bare Skeleton Linear Development, one milestone at a time:
 10. Testing, UI/UX polish, responsive layout and production launch
 
 All testing is saved for milestone 10.
+
+## The introduction
+
+The first time someone opens the site, `index.html` sends them to `intro.html`:
+seven cards that turn in 3D as they swipe. **Skip** (top right) or **Start**
+(last card) opens the app, and this browser remembers it, so the next visit
+goes straight to the app. The **Introduction** button in the app's menu shows
+the cards again. Sign-in links coming back from email always open the app.
 
 ## Roles and cohorts (milestone 2)
 

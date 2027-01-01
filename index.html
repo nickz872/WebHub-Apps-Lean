@@ -3,6 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// INTRODUCTION FIRST: a visitor who hasn't seen the introduction (intro.html)
+// goes there before anything else. It runs here, at the top, so the app
+// never flashes on screen first.
+// It stays out of the way when the address has anything after it, such as
+// a sign-in link coming back (#access_token=...) or ?from=intro.
+(function () {
+  let seen = false;
+  try { seen = localStorage.getItem('bootcamp.introSeen') === 'true'; }
+  catch (e) { seen = true; /* storage not available: open the app */ }
+  if (!seen && !location.hash && !location.search) { location.replace('intro.html'); return; }
+  // Coming from the introduction: tidy the address back to plain index.html.
+  if (location.search === '?from=intro') history.replaceState(null, '', location.pathname);
+})();
+</script>
 <title>WebHub Apps Bootcamp – Bare Skeleton</title>
 <meta name="description" content="WebHub Apps Bootcamp: learn to build software with AI in 18 weeks. Built by the WebHub Apps team.">
 <meta name="author" content="WebHub Apps team">
@@ -31,6 +46,8 @@
   from the first year, polo shirt provided, hiring bonus $250/week for the first 6 weeks.
 
   Screens in this file:
+    Before all of them: intro.html, the 7 introduction cards (first visit only;
+       the Introduction button opens them again)
     0. Header and navigation
     S. Sign in (magic link)
     1. Onboarding wizard (5 steps, with plan choice)
@@ -57,6 +74,7 @@
   <h1>WebHub Apps Bootcamp</h1>
   <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
   <nav id="nav" class="row">
+    <button id="introNav">Introduction</button>
     <button data-go="signin">Sign in</button>
     <button data-go="wizard">Enroll</button>
     <button data-go="classroom">Classroom</button>
@@ -762,6 +780,8 @@ document.querySelectorAll('.jobTerms').forEach(function (box) {
 document.querySelectorAll('[data-go]').forEach(function (btn) {
   btn.onclick = function () { show(btn.dataset.go); };
 });
+// Opens the introduction cards again (intro.html).
+$('introNav').onclick = function () { location.href = 'intro.html'; };
 
 // =====================================================================
 // 1. WIZARD
@@ -1311,11 +1331,11 @@ $('disputeAdmin').onclick = function (e) {
   drawApproval();
   drawDisputes();
 };
-// Developer tool: clears name, plan, progress, Code lab and agreement, but keeps Astra's Mentor Space.
+// Developer tool: clears name, plan, progress, Code lab, agreement and the introduction, but keeps Astra's Mentor Space.
 $('restart').onclick = function () {
   confirmTap($('restart'), 'Reset my progress', function () {
     ['bootcamp.name', 'bootcamp.plan', 'bootcamp.accepted', 'bootcamp.course', 'bootcamp.lab', 'bootcamp.done',
-     'bootcamp.project', 'bootcamp.disputes', 'founder.decision', 'emails.outbox'].forEach(forget);
+     'bootcamp.project', 'bootcamp.disputes', 'founder.decision', 'emails.outbox', 'bootcamp.introSeen'].forEach(forget);
     location.reload();
   });
 };

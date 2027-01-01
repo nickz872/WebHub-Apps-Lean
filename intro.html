@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bootcamp introduction</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Saira:wght@500;600;700&display=swap">
+<!--
+  WebHub Apps Bootcamp: the introduction.
+  index.html sends a first-time visitor here. Skip and Start remember that
+  this browser has seen the introduction, then open the app (index.html).
+  The "Introduction" button in the app brings the student back here.
+  This page shows before the student enters any information, so it holds no personal data.
+-->
+<style>
+/* Same colors, fonts and buttons as WebHub_Apps_Bootcamp.css */
+:root{--bg:#08090d;--panel:#14161d;--line:#333845;--ink:#f1f4f8;--soft:#b3bbc9;--chrome:#dbe2ec;--hot:#8fa2ff;--go:linear-gradient(90deg,#2b63f0,#8a3ff0);--ok:#8fe0c0}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+h1,h2{margin:0;font-family:Saira,Figtree,sans-serif;line-height:1.08;text-wrap:balance;font-weight:700}h1{font-size:clamp(30px,8vw,40px)}h2{font-size:clamp(26px,7vw,33px)}
+p{margin:0}button,a{font:inherit;color:inherit}
+button,.btn{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--go);background-origin:border-box;border-color:transparent;color:#fff;font-weight:700}
+button:disabled{opacity:.35}:focus-visible{outline:3px solid var(--chrome);outline-offset:2px}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="chr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".44" stop-color="#a9b4c4"/><stop offset=".5" stop-color="#4b5464"/><stop offset=".56" stop-color="#d5dde8"/><stop offset="1" stop-color="#8b96a8"/></linearGradient>
+<path id="W" d="M8 12H29L41 50 53 20H67L79 50 91 12H112L89 70H71L60 43 49 70H31Z" fill="url(#chr)" stroke="#f7f9fc" stroke-width="1" stroke-linejoin="round"/>
+<linearGradient id="ast" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fa8ff"/><stop offset="1" stop-color="#a04bff"/></linearGradient>
+<g id="astra"><path d="M50 4C54 30 62 38 96 50 62 62 54 70 50 96 46 70 38 62 4 50 38 38 46 30 50 4Z" fill="url(#ast)"/><circle cx="50" cy="50" r="21" fill="url(#ast)"/><ellipse cx="43" cy="48" rx="3" ry="5" fill="#fff"/><ellipse cx="57" cy="48" rx="3" ry="5" fill="#fff"/><path d="M44 58Q50 63 56 58" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></defs></svg>
+<canvas id="sky" aria-hidden="true"></canvas>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;gap:12px}header .logo{display:flex;align-items:center;gap:10px;font:600 17px Saira,sans-serif}header svg{width:44px;height:30px;flex:none}
+header a{min-height:44px;display:inline-flex;align-items:center;color:var(--soft)}
+</style>
+<header><span class="logo"><svg viewBox="0 0 120 80" aria-hidden="true"><use href="#W"/></svg>WebHub Apps Bootcamp</span><a class="open">Skip</a></header>
+<style>
+#deck{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-inline:calc(50% - min(39vw,195px))}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:none;width:min(78vw,390px);height:min(100%,660px);scroll-snap-align:center;scroll-snap-stop:always;padding:8px 6px 14px}
+.card{height:100%;border-radius:20px;padding:20px 17px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;will-change:transform;border:9px solid transparent;background:linear-gradient(#0b0d13,#0b0d13) padding-box,linear-gradient(#e6ebf2,#8c96a6 48%,#5a6373 52%,#a9b3c2) border-box;box-shadow:0 20px 44px #000a}
+.card>.pic{flex:1 1 130px;min-height:112px;max-height:250px;width:100%;display:block}
+.card::before,.card::after{content:'';margin:auto;flex:none}.card:has(.pic)::before,.card:has(.pic)::after{display:none}h1,h2{overflow-wrap:anywhere}
+.card p.soft{color:var(--soft)}
+.zero{font-size:clamp(96px,30vw,140px);line-height:.95;font-family:Saira,sans-serif;font-weight:700;color:var(--ok)}
+.list{display:grid;gap:8px}.list button{justify-content:flex-start;font-size:19px;width:100%;gap:13px}
+.list i{width:24px;height:24px;border-radius:7px;border:2px solid #7b8597;flex:none}.list [aria-pressed=true]{color:var(--soft);text-decoration:line-through}.list [aria-pressed=true] i{background:var(--go);border-color:var(--chrome)}
+.bars{display:flex;align-items:flex-end;gap:5px;flex:1 1 130px;min-height:110px;max-height:210px}.bars i{flex:1;border-radius:6px 6px 0 0;background:var(--chrome)}.bars i:last-child{background:linear-gradient(#a04bff,#2b7bff)}.face{width:52px;height:52px;flex:none}.who{display:flex;align-items:center;gap:12px}
+</style>
+<main id="deck" tabindex="0" aria-label="Introduction, 7 cards. Swipe or use the arrow keys.">
+
+<section class="slide"><div class="card">
+<svg class="pic" viewBox="0 0 120 80" role="img" aria-label="Chrome W logo"><use href="#W"/></svg>
+<h1>Welcome to WebHub Apps Bootcamp</h1>
+<p>If you’ve ever used an app on your phone and thought, “I wish it could do this one other thing,” you already have the start of a project.</p>
+<p class="soft">We’d love to show you how to turn that idea into something you can use, even if you’ve never written a line of code.</p>
+</div></section>
+
+<section class="slide"><div class="card">
+<div class="zero">$0</div><h2>Come just to learn</h2>
+<p>The app costs $0 during this pilot. We don’t want you to feel pressure to spend money because we’re friends.</p>
+<p class="soft">You never have to explain what you can afford. Try one lesson, keep going, or pass. We’re friends either way.</p>
+</div></section>
+
+<section class="slide"><div class="card">
+<div class="who"><svg class="face" viewBox="0 0 100 100" aria-hidden="true"><use href="#astra"/></svg><h2>Tap “Milk”</h2></div>
+<p>You tell Astra .3, our AI mentor, “I want to tap an item to cross it off.” In the Code Lab, you try the code Astra suggests.</p>
+<div class="list" id="list"><button aria-pressed="false"><i></i>Bread</button><button aria-pressed="false"><i></i>Milk</button><button aria-pressed="false"><i></i>Eggs</button></div>
+<p class="soft" id="listSay" role="status">If the whole list disappears instead, we figure out why and try again. That’s part of building software.</p>
+</div></section>
+
+<section class="slide"><div class="card">
+<div class="bars" id="bars" role="img" aria-label="12 levels, rising step by step"></div>
+<h2>12 levels, one set of tools</h2>
+<p>Each level has short lessons and a checkpoint so you can see what you’ve learned. Repeat a level whenever you want.</p>
+<p class="soft">The 18-week calendar is a guide. There’s no required schedule or penalty for taking your time.</p>
+</div></section>
+
+<section class="slide"><div class="card">
+<svg class="pic" viewBox="0 0 220 120" role="img" aria-label="A speech bubble with a question"><path d="M28 12H192Q206 12 206 26V76Q206 90 192 90H92L62 112V90H28Q14 90 14 76V26Q14 12 28 12Z" fill="#14161d" stroke="#dbe2ec" stroke-width="3"/><path d="M40 52H176M40 70H128" stroke="#8fa2ff" stroke-width="7" stroke-linecap="round"/></svg>
+<h2>“I had no idea what to tap next”</h2>
+<p>Even a comment like that helps us see where to make things clearer. When testing opens, trying a lesson already helps us see how the app works for you.</p>
+<p class="soft">You’re welcome to learn at your own pace without ever sending a report.</p>
+</div></section>
+
+<section class="slide"><div class="card">
+<svg class="pic" viewBox="0 0 220 120" role="img" aria-label="Two laptops side by side under a warm lamp"><path d="M110 0V18" stroke="#c9cfff" stroke-width="3"/><path d="M86 36Q88 17 110 17T134 36Z" fill="#ffc46b"/><path d="M86 36H134L188 96H32Z" fill="#ffc46b" opacity=".16"/><path d="M0 96H220V108H0Z" fill="#a9b3c2"/><path d="M0 108H220V120H0Z" fill="#5a6373"/><path d="M34 52H94V90H34Z" fill="#dbe2ec"/><path d="M39 57H89V85H39Z" fill="#2b63f0"/><path d="M26 90H102V96H26Z" fill="#8c96a6"/><path d="M126 52H186V90H126Z" fill="#dbe2ec"/><path d="M131 57H181V85H131Z" fill="#8a3ff0"/><path d="M118 90H194V96H118Z" fill="#8c96a6"/><path d="M46 66H72M46 75H64M138 66H170M138 75H156" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+<h2>Side by side</h2>
+<p>We plan to rent a relaxed coworking space where we can sit side by side and work on our ideas. If that doesn’t work out, we’ll work from home.</p>
+<p class="soft">Drop in when it suits you. Just text us first to make sure someone’s there.</p>
+</div></section>
+
+<section class="slide"><div class="card">
+<h2>Please don’t send money for the pilot</h2>
+<p>If you later choose to pay for hands-on sessions, WebHub Apps plans to use those payments to rent the space and cover API costs.</p>
+<p>Those are the fees we pay when the app asks the AI for help.</p>
+<p class="soft">At the pace we expect, we already have about two weeks of AI costs covered.</p>
+</div></section>
+</main>
+<style>
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:8px 18px 18px;max-width:560px;width:100%;margin:auto}
+[hidden]{display:none!important}#next,#start{justify-self:end}#back{justify-self:start}#count{color:var(--soft);font-variant-numeric:tabular-nums}
+</style>
+<footer><button id="back">Back</button><span id="count" aria-live="polite">1 of 7</span><button id="next" class="go">Next</button><a id="start" class="btn go open" hidden>Start</a></footer>
+
+<script>
+{
+// ---------- 1. LINK TO THE APP ----------
+// Skip and Start open the app on this same site.
+// Before leaving, remember that this browser has seen the introduction,
+// so index.html opens the app next time instead of coming back here.
+// (The ?from=intro part stops a loop if this browser can't save anything.)
+const link='index.html?from=intro';
+document.querySelectorAll('.open').forEach(a=>{
+  a.href=link;
+  a.onclick=()=>{try{localStorage.setItem('bootcamp.introSeen','true')}catch(e){/* storage not available: the link still works */}};
+});
+
+// ---------- 2. CARDS ----------
+document.getElementById('bars').innerHTML=Array.from({length:12},(_,i)=>`<i style="height:${16+i*7.6}%"></i>`).join('');
+document.getElementById('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+  if(on)document.getElementById('listSay').textContent='You just used JavaScript. If the whole list disappears instead, we figure out why and try again. That’s part of building software.';
+};
+
+// ---------- 3. 3D CAROUSEL: each card turns by how far it is from the middle ----------
+const deck=document.getElementById('deck'),slides=[...deck.children],cards=slides.map(s=>s.firstElementChild);
+const back=document.getElementById('back'),next=document.getElementById('next'),count=document.getElementById('count');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let now=0,busy=false;
+function turn(){
+  busy=false;
+  const mid=deck.scrollLeft+deck.clientWidth/2,w=slides[0].offsetWidth;let best=9;
+  slides.forEach((s,i)=>{
+    const d=Math.max(-2,Math.min(2,(s.offsetLeft-deck.offsetLeft+w/2-mid)/w)),a=Math.abs(d);
+    if(a<best){best=a;now=i}
+    cards[i].style.transform=still.matches?'':`perspective(1000px) translateX(${-d*(8+a*20)}%) translateZ(${-a*120}px) rotateY(${-d*48}deg)`;
+    cards[i].style.opacity=1-a*.35;
+  });
+  const text=(now+1)+' of '+slides.length;if(count.textContent!==text)count.textContent=text;
+  back.disabled=now===0;const last=now===slides.length-1;next.hidden=last;document.getElementById('start').hidden=!last;
+  stars();
+}
+const ask=()=>{if(!busy){busy=true;requestAnimationFrame(turn)}};
+function go(i){
+  const s=slides[Math.max(0,Math.min(slides.length-1,i))];
+  deck.scrollTo({left:s.offsetLeft-deck.offsetLeft-(deck.clientWidth-s.offsetWidth)/2,behavior:still.matches?'auto':'smooth'});
+}
+deck.addEventListener('scroll',ask,{passive:true});
+back.onclick=()=>go(now-1);next.onclick=()=>go(now+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(now+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(now-1)}});
+
+// ---------- 4. STARS: near stars move more than far ones as you swipe ----------
+const sky=document.getElementById('sky'),pen=sky.getContext('2d');
+const dots=Array.from({length:130},()=>[Math.random(),Math.random(),Math.random()]);
+function stars(){
+  const W=sky.width,H=sky.height,k=W/innerWidth;
+  pen.fillStyle='#08090d';pen.fillRect(0,0,W,H);
+  pen.fillStyle='#dbe2ec';
+  for(const [x,y,z] of dots){pen.globalAlpha=.3+z*.7;const px=(((x*W-deck.scrollLeft*k*z*.25)%W)+W)%W;pen.beginPath();pen.arc(px,y*H,(.5+z*1.2)*k,0,7);pen.fill()}
+  pen.globalAlpha=1;
+}
+function size(){const k=Math.min(devicePixelRatio||1,2);sky.width=innerWidth*k;sky.height=innerHeight*k;const i=now;const s=slides[i];deck.scrollLeft=s.offsetLeft-deck.offsetLeft-(deck.clientWidth-s.offsetWidth)/2;turn()}
+addEventListener('resize',size);size();
+}
+</script></body></html>

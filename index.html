@@ -18,7 +18,7 @@
   if (location.search === '?from=intro') history.replaceState(null, '', location.pathname);
 })();
 </script>
-<title>WebHub Apps Bootcamp – Bare Skeleton</title>
+<title>WebHub Apps Bootcamp</title>
 <meta name="description" content="WebHub Apps Bootcamp: learn to build software with AI in 18 weeks. Built by the WebHub Apps team.">
 <meta name="author" content="WebHub Apps team">
 <!--
@@ -26,7 +26,8 @@
   Milestone 1: bare skeleton, aligned with "WebHub Apps Bootcamp: app
   description and journeys" (Dec 31, 2026). Sign-in by email link uses
   Supabase.
-  Plain HTML on purpose. No styling yet. Only the public publishable key
+  Plain HTML on purpose. Styles are in styles.css, lessons in lessons.js
+  and the React compiler in react-lab.js. Only the public publishable key
   is used, from config.js. No secret keys ever go in this page.
   Built by the WebHub Apps team.
 
@@ -84,15 +85,20 @@
 <!-- ================= 0. HEADER AND NAVIGATION ================= -->
 <header>
   <svg viewBox="0 0 120 80" aria-hidden="true"><use href="#W"/></svg><b>WebHub Apps Bootcamp</b>
-  <nav id="nav" class="row">
-    <button id="introNav">Introduction</button>
-    <button data-go="signin">Sign in</button>
-    <button data-go="wizard">Enroll</button>
+  <button id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+  <!-- The four main screens. Hidden during enrollment until the student enrolls or opens Menu. -->
+  <nav id="nav" class="row" aria-label="Main">
     <button data-go="classroom">Classroom</button>
-    <button data-go="lab">Code lab</button>
     <button data-go="space">Mentor Space</button>
+    <button data-go="lab">Code lab</button>
     <button data-go="tuition">My tuition</button>
-    <button data-go="approval">Approval (founder)</button>
+  </nav>
+  <!-- Everything else, behind the Menu button. -->
+  <nav id="menu" class="row" aria-label="More" hidden>
+    <button data-go="wizard">Enroll</button>
+    <button data-go="signin">Sign in</button>
+    <button id="introNav">Introduction</button>
+    <button data-go="approval">Approval</button>
     <button data-go="admin" id="adminNav" hidden>Admin</button>
     <button data-go="health">System check</button>
   </nav>
@@ -141,7 +147,7 @@
       <label class="pick panel"><input type="radio" name="plan" value="intro"><span><b>Introductory Partner: $500.</b> Learn alongside WebHub Apps with hands-on guidance and flexible attendance, in coworking or home-based sessions. Two weekly payments of $250, and no later tuition deductions from payroll. Employment opportunities are considered separately and are not guaranteed. <span id="introWindow" class="soft"></span></span></label>
       <label class="pick panel"><input type="radio" name="plan" value="standard"><span><b>Standard Partner: $3,500 deferred tuition.</b> Start learning without an upfront payment: $0 when you enroll. Tuition payments begin only after you start paid employment with WebHub Apps and separately authorize payroll deductions. No employment means no tuition obligation. Employment is not guaranteed.</span></label>
     </div>
-    <p class="todo">TODO Milestone 7: the introductory offer is paid with Stripe (2 weekly charges).</p>
+    <!-- TODO Milestone 7: the introductory offer is paid with Stripe (2 weekly charges). -->
   </div>
 
   <!-- Step 3: Weekly payments -->
@@ -235,7 +241,7 @@
   <!-- Levels: 12 rising bars, one per level -->
   <div class="levels" id="levelList" role="group" aria-label="Choose a level"></div>
 
-  <h2 id="levelTitle">Level 1</h2>
+  <div class="stackv" style="gap:4px"><h2 id="levelTitle">Level 1</h2><p id="levelWho" class="soft"></p></div>
 
   <!-- The simulated screen: one button per technology, then the checkpoint -->
   <div id="screen"><div class="glass">
@@ -243,18 +249,20 @@
 
     <div id="lessonBox" class="lesson">
       <div><h3 id="lessonTitle">HTML at level 1</h3><p class="soft small" id="stepN">Step 1 of 9</p></div>
-      <p id="lessonText" class="say">Lesson text goes here.</p>
-      <pre id="code">Example code goes here.</pre>
-      <p class="todo">TODO next milestone: Astra .3 writes this lesson for the student's level, typed out on the screen.</p>
+      <p id="lessonText" class="say" aria-hidden="true"></p>
+      <pre id="code" aria-hidden="true"></pre>
+      <!-- The whole lesson at once, for screen readers -->
+      <p id="lessonAll" class="sr" aria-live="polite"></p>
+      <!-- TODO next milestone: Astra .3 writes this lesson for the student's level, typed out on the screen. -->
     </div>
 
     <div id="checkBox" class="lesson" hidden>
       <div><h3>Checkpoint</h3><p class="soft small">Last step of this level</p></div>
-      <p id="checkQ" style="font-size:20px">Checkpoint question goes here.</p>
+      <p id="checkQ" style="font-size:20px"></p>
       <div class="opts">
-        <button class="answer" data-right="1">Answer A (right)</button>
-        <button class="answer">Answer B</button>
-        <button class="answer">Answer C</button>
+        <button class="answer"></button>
+        <button class="answer"></button>
+        <button class="answer"></button>
       </div>
       <p id="checkFeedback" aria-live="polite"></p>
     </div>
@@ -274,18 +282,17 @@
 
   <div class="panel stackv" style="gap:8px">
     <h3>What you build at this level</h3>
-    <p id="buildText">Project for this level goes here.</p>
+    <p id="buildText"></p>
   </div>
 
   <div class="panel stackv" style="gap:8px">
     <h3>The method at this level</h3>
-    <p id="methodText">The method for this level goes here.</p>
+    <p id="methodText"></p>
   </div>
 
   <!-- Mentor chat (hidden during the checkpoint) -->
   <div id="tutor" class="panel stackv">
     <div class="row" style="flex-wrap:nowrap"><svg class="face" viewBox="0 0 100 100" aria-hidden="true"><use href="#astra"/></svg><h3>Ask your mentor, <span class="mentorName">Astra .3</span></h3></div>
-    <p class="soft small">Engine: <span class="mentorEngine"></span></p>
     <div id="chatLog" class="chat" aria-live="polite"></div>
     <div class="chips">
       <button class="quickAsk">Give me an example</button>
@@ -297,7 +304,8 @@
       <input id="chatInput" type="text" maxlength="300" placeholder="Type your own question" style="flex:1 1 200px;width:auto">
       <button type="submit" class="go">Ask</button>
     </form>
-    <p class="todo">TODO next milestone: send the question to a server function that calls OpenAI. The key stays on the server, never in this page.</p>
+    <p class="soft small">For now, the lessons and the three ready questions are written in advance. Astra will answer your own questions here when she is connected.</p>
+    <!-- TODO next milestone: send the question to a server function that calls OpenAI. The key stays on the server, never in this page. -->
   </div>
 
   <!-- Final project: opens after level 12 -->
@@ -337,8 +345,8 @@
     <div class="pc"><iframe id="live" sandbox="allow-scripts allow-forms" title="Live result of your code"></iframe></div>
   </div>
   <div class="stackv" style="gap:8px"><h2 style="font-size:20px">Start from an example</h2><div id="samples" class="chips"></div></div>
-  <p class="soft small">Code runs only on this device, so don't paste passwords or keys.</p>
-  <p class="todo">TODO next milestone: load the React compiler (TypeScript from cdnjs) so React code runs here. HTML runs already.</p>
+  <p class="soft small">React code can use Tailwind classes, lucide-react icons and Recharts. Code runs only on this device, so don't paste passwords or keys.</p>
+  <!-- TODO next milestone: load the React compiler (TypeScript from cdnjs) so React code runs here. HTML runs already. -->
 </section>
 
 <!-- ================= 4. MENTOR SPACE ================= -->
@@ -377,16 +385,13 @@
 
   <div class="planIntro panel stackv">
     <h3>Introductory Partner: $500</h3>
-    <div style="overflow-x:auto">
-    <table>
-      <tr><th>Installment</th><th>Amount</th><th>Due</th><th>Status</th></tr>
-      <tr><td>1</td><td>$250.00</td><td id="due1">At enrollment</td><td id="inst1">Not paid</td></tr>
-      <tr><td>2</td><td>$250.00</td><td id="due2">One week later</td><td id="inst2">Not paid</td></tr>
-    </table>
+    <div class="sum">
+      <div><span>Installment 1<br><small class="soft"><span id="due1">At enrollment</span> · <span id="inst1">Not paid</span></small></span><b>$250.00</b></div>
+      <div><span>Installment 2<br><small class="soft"><span id="due2">One week later</span> · <span id="inst2">Not paid</span></small></span><b>$250.00</b></div>
     </div>
     <div class="row"><button id="payInstallment" disabled>Pay next installment</button></div>
     <p class="soft">There is no other tuition, and nothing is taken from a future paycheck.</p>
-    <p class="todo">TODO Milestone 7: Stripe takes the 2 weekly payments and marks each one paid.</p>
+    <!-- TODO Milestone 7: Stripe takes the 2 weekly payments and marks each one paid. -->
   </div>
 
   <div class="planStandard stackv">
@@ -403,7 +408,7 @@
     <div class="weeks" id="weeks" aria-hidden="true"></div>
     <label>Weeks paid (0 to 52, developer tool) <input id="weeksPaid" type="range" min="0" max="52" value="12"></label>
     <p class="soft small">Week <span id="weeksOut">12</span> of 52</p>
-    <p class="todo">TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls.</p>
+    <!-- TODO later milestone: job status and weeks paid come from payroll on the server, not from these controls. -->
   </div>
 
   <div class="planAnnual panel stackv">
@@ -439,7 +444,7 @@
     <h1 tabindex="-1">Approval page</h1>
     <p class="soft">For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
   </div>
-  <p class="todo">TODO Milestone 2: only the founder's account can open this page.</p>
+  <!-- TODO Milestone 2: only the founder's account can open this page. -->
 
   <div class="panel stackv">
     <h3>1. Cohort dates</h3>
@@ -525,7 +530,6 @@
 </main>
 
 <footer>
-  <p class="todo">Milestone 1 skeleton. Astra, emails, payments and payroll connect in later milestones.</p>
   <p>Built by the WebHub Apps team.</p>
 </footer>
 </div>
@@ -533,6 +537,9 @@
 <!-- Supabase: the JavaScript library, then this app's public settings. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<!-- The lesson texts, and the React compiler for the Code lab. -->
+<script src="lessons.js"></script>
+<script src="react-lab.js"></script>
 
 <script>
 // =====================================================================
@@ -640,12 +647,26 @@ function confirmTap(btn, label, action) {
 // =====================================================================
 // NAVIGATION: show one screen at a time.
 // =====================================================================
+let openScreen = 'wizard';
+let myEnrollment = null;   // the enrollment saved on the server (see ENROLLMENT below)
+// Opens or closes the Menu. The four main buttons stay out of the way
+// during enrollment, until the student has enrolled or opens the Menu.
+function setMenu(open) {
+  $('menu').hidden = !open;
+  $('menuBtn').setAttribute('aria-expanded', open);
+  const enrolled = !!load('bootcamp.accepted', null) || !!myEnrollment;
+  $('nav').hidden = openScreen === 'wizard' && !enrolled && !open;
+}
+$('menuBtn').onclick = function () { setMenu($('menu').hidden); };
+
 function show(screenId) {
   document.querySelectorAll('section.screen').forEach(function (s) {
     s.hidden = (s.id !== screenId);
   });
-  // Light up the menu button of the open screen.
-  document.querySelectorAll('#nav [data-go]').forEach(function (b) {
+  // Light up the button of the open screen, and close the menu.
+  openScreen = screenId;
+  setMenu(false);
+  document.querySelectorAll('header [data-go]').forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.go === screenId);
   });
   if (screenId === 'health') runHealthCheck();
@@ -654,6 +675,7 @@ function show(screenId) {
   if (screenId === 'classroom') { drawClassroom(); greetStudent(); }
   if (screenId === 'approval') drawApproval();
   if (screenId === 'space') drawCells();
+  if (screenId === 'lab' && !labRan) { labRan = true; runLab(); }   // show the example running
 }
 
 // =====================================================================
@@ -743,7 +765,6 @@ async function loadProfile() {
 // ENROLLMENT saved on the server (the enrollments table). A student reads
 // only their own row; an admin reads everyone's (Row Level Security).
 // =====================================================================
-let myEnrollment = null;
 let allEnrollments = [];
 async function loadEnrollment() {
   myEnrollment = null;
@@ -763,6 +784,7 @@ async function loadEnrollment() {
   }
   drawTuition();
   drawApproval();
+  setMenu(!$('menu').hidden);   // enrolled students get the main buttons
 }
 
 // A saved date (YYYY-MM-DD) shown as a long date, without time zone shifts.
@@ -946,8 +968,8 @@ function showStep() {
   // Progress bar: light one segment per step reached.
   document.querySelectorAll('#bar i').forEach(function (seg, i) { seg.className = i < step ? 'on' : ''; });
   $('bar').setAttribute('aria-label', 'Step ' + step + ' of 5');
-  $('wizBack').disabled = (step === 1);
-  $('wizNext').textContent = (step === 5) ? 'Accept and enter the classroom' : 'Next';
+  $('wizBack').hidden = (step === 1);
+  $('wizNext').textContent = ['See how it works', 'See how it is paid', 'See what you would owe', 'Read the agreement', 'Accept and enter the classroom'][step - 1];
 }
 $('wizBack').onclick = function () { if (step > 1) moveTo(function () { step--; showStep(); }); };
 $('wizNext').onclick = function () {
@@ -1099,7 +1121,9 @@ function drawClassroom() {
       ' aria-current="' + (i === lv) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
       '<i style="height:' + (14 + i * 5.4) + '%"></i>' + (i + 1) + '</button>';
   }).join('');
+  const lesson = LESSONS[lv];
   $('levelTitle').textContent = 'Level ' + (lv + 1) + ': ' + CONFIG.levels[lv];
+  $('levelWho').textContent = lesson.who;
 
   // Simulated screen: technology buttons
   // Technologies already read at this level turn green.
@@ -1120,11 +1144,18 @@ function drawClassroom() {
     const shownLevel = (course.simpler && lv > 0) ? lv - 1 : lv;
     $('lessonTitle').textContent = tech + (shownLevel < lv ? ', the simpler version' : ' at level ' + (lv + 1));
     $('stepN').textContent = 'Step ' + (course.step + 1) + ' of ' + (CHECKPOINT + 1);
-    typeLesson('Lesson: ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.',
-      'Example code for ' + tech + ' at level ' + (shownLevel + 1) + ' goes here.');
+    const words = LESSONS[shownLevel].tech[tech];   // [explanation, example]
+    typeLesson(words[0], words[1]);
   }
-  $('checkQ').textContent = 'Checkpoint question for level ' + (lv + 1) + ' goes here.';
-  $('checkFeedback').textContent = passed ? 'Correct.' + (lv < 11 && !isOpen(lv + 1) ? ' Level ' + (lv + 2) + ' opens on ' + opensOn(lv + 1) + '.' : '') : '';
+  // The first answer in lessons.js is the right one, so the order changes by level.
+  $('checkQ').textContent = lesson.check.question;
+  document.querySelectorAll('.answer').forEach(function (b, i) {
+    const pick = (i + lv + 1) % 3;
+    b.textContent = lesson.check.answers[pick];
+    if (pick === 0) b.dataset.right = '1'; else delete b.dataset.right;
+    b.className = 'answer' + (passed && pick === 0 ? ' yes' : '');
+  });
+  $('checkFeedback').textContent = passed ? 'Correct. ' + lesson.check.why + (lv < 11 && !isOpen(lv + 1) ? ' Level ' + (lv + 2) + ' opens on ' + opensOn(lv + 1) + '.' : '') : '';
 
   // Step buttons
   $('prevStep').disabled = course.step === 0;
@@ -1145,19 +1176,22 @@ function drawClassroom() {
   $('repeatLevel').hidden = waiting || course.done.includes(lv + 1);
   $('jumpWeek').disabled = nextOpens < 0;
 
-  $('buildText').textContent = 'Project for level ' + (lv + 1) + ' goes here.';
-  $('methodText').textContent = 'The method at level ' + (lv + 1) + ' goes here.';
+  $('buildText').textContent = lesson.build;
+  $('methodText').textContent = lesson.method;
 }
 
 // Types the lesson out on the simulated screen, a few letters at a time.
-// Shows it all at once when the device asks for less motion.
-let typingKey = '', typingTimer = 0;
+// Shows it all at once when the device asks for less motion, or when
+// the student taps the lesson.
+let typingKey = '', typingTimer = 0, finishTyping = function () {};
 function typeLesson(text, code) {
   const key = text + code;
   if (key === typingKey) return;
   typingKey = key;
   clearInterval(typingTimer);
   let n = 0;
+  $('lessonAll').textContent = text + ' Example: ' + code;
+  finishTyping = function () { clearInterval(typingTimer); n = text.length + code.length; put(); };
   function put() {
     $('lessonText').textContent = text.slice(0, n);
     $('code').textContent = code.slice(0, Math.max(0, n - text.length));
@@ -1174,6 +1208,7 @@ function typeLesson(text, code) {
   }, 20);
 }
 
+$('lessonBox').onclick = function () { finishTyping(); };
 $('levelList').onclick = function (e) {
   const b = e.target.closest('[data-level]');
   if (b) { course.level = Number(b.dataset.level); course.step = 0; saveCourse(); drawClassroom(); }
@@ -1195,7 +1230,8 @@ document.querySelectorAll('.answer').forEach(function (b) {
     if (b.dataset.right) {
       if (!course.done.includes(course.level)) course.done.push(course.level);
       saveCourse(); drawClassroom();
-    } else {
+    } else if (!course.done.includes(course.level)) {
+      b.className = 'answer no';
       $('checkFeedback').textContent = 'Not quite. Read the lesson again and try another answer.';
     }
   };
@@ -1246,7 +1282,16 @@ function askMentor(question) {
   addChat('You', question);
   // TODO next milestone:
   // fetch(CONFIG.mentorEndpoint, { method: 'POST', body: JSON.stringify({ question, level: course.level, tech: course.step }) })
-  addChat(CONFIG.mentorName, 'I will answer here once the server connects me to ' + CONFIG.mentorEngine + '.');
+  addChat(CONFIG.mentorName, 'I can\'t answer your own questions yet. For now, try one of the ready questions.');
+}
+// The three ready questions have answers written in advance (lessons.js).
+function answerReady(question, which) {
+  const lv = course.level, tech = CONFIG.tech[course.step];
+  addChat('You', question);
+  addChat(CONFIG.mentorName, which === 0 ? LESSONS[lv].build + ' That is a good place to use ' + tech + ' at this level.'
+    : which === 1 ? LESSON_WHY[tech]
+    : lv === 11 ? 'You are at the top level. Next is your final project.'
+    : 'Level ' + (lv + 2) + ' is ' + CONFIG.levels[lv + 1] + (isOpen(lv + 1) ? ', and it is open.' : '. It opens on ' + opensOn(lv + 1) + ', once you complete the levels before it.'));
 }
 $('chatForm').onsubmit = function (e) {
   e.preventDefault();
@@ -1254,7 +1299,7 @@ $('chatForm').onsubmit = function (e) {
   if (q) { askMentor(q); $('chatInput').value = ''; }
 };
 document.querySelectorAll('.quickAsk').forEach(function (b) {
-  b.onclick = function () { askMentor(b.textContent); };
+  b.onclick = function () { answerReady(b.textContent, [...document.querySelectorAll('.quickAsk')].indexOf(b)); };
 });
 
 // =====================================================================
@@ -1262,15 +1307,87 @@ document.querySelectorAll('.quickAsk').forEach(function (b) {
 // =====================================================================
 const SAMPLES = {
   react: [
-    ['Order button', "import { useState } from 'react';\n\nexport default function Order() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Breads in your bag: {count}\n    </button>\n  );\n}"]
+    ['Order button', `import { useState } from 'react';
+
+export default function Order() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="p-6 text-center">
+      <h1 className="text-2xl font-bold">My bakery</h1>
+      <p className="my-3">Breads in your bag: {count}</p>
+      <button
+        className="rounded-lg bg-indigo-600 px-5 py-3 text-white"
+        onClick={() => setCount(count + 1)}
+      >
+        Add bread
+      </button>
+    </div>
+  );
+}
+`],
+    ['To-do list', `import { useState } from 'react';
+
+export default function Todos() {
+  const [text, setText] = useState('');
+  const [items, setItems] = useState(['Learn HTML', 'Learn CSS']);
+
+  function add(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setItems([...items, text]);
+    setText('');
+  }
+
+  return (
+    <main className="p-6">
+      <h1 className="mb-4 text-2xl font-bold">My list</h1>
+      <form onSubmit={add} className="flex gap-2">
+        <input
+          aria-label="New item"
+          className="min-w-0 flex-1 rounded border p-2"
+          value={text}
+          onChange={e => setText(e.target.value)}
+        />
+        <button className="rounded bg-indigo-600 px-4 text-white">Add</button>
+      </form>
+      <ul className="mt-4 list-disc pl-6">
+        {items.map((item, i) => <li key={i}>{item}</li>)}
+      </ul>
+    </main>
+  );
+}
+`]
   ],
   html: [
-    ['My first page', '<h1>My bakery</h1>\n<p id="message">Fresh bread every morning.</p>\n<button id="order">Order</button>\n\n<style>\n  h1 { color: purple; }\n</style>\n\n<script>\n  document.getElementById("order").onclick = function () {\n    document.getElementById("message").textContent = "Thank you!";\n  };\n<\/script>']
+    ['My first page', `<!-- HTML: the parts of the page -->
+<h1>My bakery</h1>
+<p id="message">Fresh bread every morning.</p>
+<button id="order">Order</button>
+
+<!-- CSS: how it looks -->
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  h1 { color: purple; }
+  button { padding: 12px 20px; font-size: 18px; }
+</style>
+
+<!-- JS: what happens when you tap -->
+<script>
+  const button = document.querySelector('#order');
+  const message = document.querySelector('#message');
+
+  button.addEventListener('click', () => {
+    message.textContent = 'Thank you for your order!';
+  });
+<\/script>
+`]
   ]
 };
 const KIND_NAMES = { react: 'React', html: 'HTML, CSS and JS' };
 let lab = load('bootcamp.lab', { kind: 'react', code: {} });
 let labUndo = null;
+let labRan = false;   // the example runs by itself the first time the lab opens
 
 function drawLab() {
   if (lab.code[lab.kind] === undefined) lab.code[lab.kind] = SAMPLES[lab.kind][0][1];
@@ -1288,17 +1405,16 @@ function setLabCode(code) {
   lab.code[lab.kind] = code;
   drawLab();
 }
+function labSay(text, isError) {
+  $('labMsg').textContent = text;
+  $('labMsg').className = isError ? 'bad' : '';
+}
 function runLab() {
-  const code = lab.code[lab.kind].trim();
-  if (!code) { $('live').srcdoc = ''; $('labMsg').textContent = 'Paste some code first.'; return; }
-  if (lab.kind === 'html') {
-    $('live').srcdoc = code;   // runs inside the sandboxed frame only
-    $('labMsg').textContent = 'Running.';
-    return;
-  }
-  // TODO next milestone: compile React with TypeScript from cdnjs, then load React, ReactDOM and Tailwind in the frame.
-  $('live').srcdoc = '';
-  $('labMsg').textContent = 'React runs here in the next milestone. HTML runs now.';
+  const code = lab.code[lab.kind];
+  if (!code.trim()) { $('live').srcdoc = ''; labSay('Paste some code first.', true); return; }
+  // react-lab.js runs the code inside the sandboxed frame only.
+  if (lab.kind === 'html') ReactLab.runHtml(code, $('live'), labSay);
+  else ReactLab.runReact(code, $('live'), labSay);
 }
 document.querySelectorAll('.kind').forEach(function (b) {
   b.onclick = function () { lab.kind = b.dataset.kind; drawLab(); runLab(); };
@@ -1703,7 +1819,7 @@ function moveTo(change, big) {
 // =====================================================================
 $('studentName').value = load('bootcamp.name', '');
 showName();
-show('wizard');
+show(load('bootcamp.accepted', null) ? 'classroom' : 'wizard');
 showStep();
 drawPlan();
 drawClassroom();

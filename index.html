@@ -92,7 +92,7 @@
     <button data-go="lab">Code lab</button>
     <button data-go="space">Mentor Space</button>
     <button data-go="tuition">My tuition</button>
-    <button data-go="approval">Approval (founder)</button>
+    <button data-go="approval" id="approvalNav" disabled>Approval (founder)</button>
     <button data-go="admin" id="adminNav" hidden>Admin</button>
     <button data-go="health">System check</button>
   </nav>
@@ -367,7 +367,7 @@
     </div>
     <pre id="cellCode" hidden></pre>
   </div>
-  <p class="todo">TODO next milestone: Astra creates from the server (Edge Function + OpenAI) and each creation is saved as a row in Supabase. Only the server can write; signed-in students can read.</p>
+  <p class="todo" id="spaceStatus" role="status">Sign in to see Astra’s creations.</p>
 </section>
 
 <!-- ================= 5. MY TUITION ================= -->
@@ -439,7 +439,7 @@
     <h1 tabindex="-1">Approval page</h1>
     <p class="soft">For the founder. Astra runs the class; the decisions about money, jobs and dates are made here.</p>
   </div>
-  <p class="todo">TODO Milestone 2: only the founder's account can open this page.</p>
+  <p class="todo">Only admins can approve a waiting announcement.</p>
 
   <div class="panel stackv">
     <h3>1. Cohort dates</h3>
@@ -516,7 +516,7 @@
     <div class="row">
       <button id="jumpWeek">Jump to the next level's date</button>
       <button id="restart">Reset my progress</button>
-      <button id="astraCreate">Astra creates something (simulation)</button>
+      <button id="spaceRefresh">Reload Mentor Space</button>
     </div>
     <p class="soft small">Reset keeps Astra's Mentor Space.</p>
   </div>
@@ -545,7 +545,7 @@ const CONFIG = {
   // OpenAI model id in the next milestone and put it on the server.
   mentorEngine: 'OpenAI api 6.3 sol',
   mentorEndpoint: null,            // TODO next milestone, e.g. '/api/mentor'
-  spaceEndpoint: null,             // TODO next milestone, e.g. Supabase Edge Function
+  spaceFunction: 'mentor-space-add', // The browser may only request approval.
 
   // Enrollment and the welcome email happen on the server, in the Supabase
   // Edge Function with this name. The page never sends a price or an email address.
@@ -641,6 +641,7 @@ function confirmTap(btn, label, action) {
 // NAVIGATION: show one screen at a time.
 // =====================================================================
 function show(screenId) {
+  if (screenId === 'approval' && !isAdmin()) screenId = 'signin';
   document.querySelectorAll('section.screen').forEach(function (s) {
     s.hidden = (s.id !== screenId);
   });
@@ -653,7 +654,7 @@ function show(screenId) {
   if (screenId === 'tuition') drawTuition();
   if (screenId === 'classroom') { drawClassroom(); greetStudent(); }
   if (screenId === 'approval') drawApproval();
-  if (screenId === 'space') drawCells();
+  if (screenId === 'space' || screenId === 'approval') loadMentorSpace();
 }
 
 // =====================================================================
@@ -705,17 +706,6 @@ function drawSignIn() {
   $('acceptEmail').value = currentUser ? currentUser.email : '';
 }
 
-// Runs when the page opens, after the email link, and on sign-out.
-if (supabaseClient) {
-  supabaseClient.auth.onAuthStateChange(function (event, session) {
-    currentUser = session ? session.user : null;
-    drawSignIn();
-    // Supabase asks us not to wait on other Supabase calls inside this
-    // listener, so the profile loads a moment later.
-    setTimeout(loadProfile, 0);
-  });
-}
-
 // =====================================================================
 // PROFILE: who is signed in, their role (student or admin) and cohort.
 // The database makes the profile the first time someone signs in.
@@ -723,19 +713,21 @@ if (supabaseClient) {
 let profile = null;
 
 async function loadProfile() {
-  profile = null;
-  if (supabaseClient && currentUser) {
+  const user = currentUser;
+  if (supabaseClient && user) {
     const result = await supabaseClient
       .from('profiles')
       .select('full_name, role, cohort_id, cohorts(name, starts_on)')
-      .eq('id', currentUser.id)
+      .eq('id', user.id)
       .maybeSingle();
+    if (currentUser !== user) return;
     if (result.error) {
       $('signinMsg').textContent = 'Could not load your profile: ' + result.error.message;
     }
     profile = result.data;
   }
   drawProfile();
+  if (!$('space').hidden || !$('approval').hidden) loadMentorSpace();
   await loadEnrollment();
 }
 
@@ -780,12 +772,15 @@ function drawProfile() {
     ? profile.cohorts.name + ' (starts ' + profile.cohorts.starts_on + ')'
     : 'not assigned yet';
   $('adminNav').hidden = !isAdmin();
+  $('approvalNav').disabled = !isAdmin();
   // Not an admin (or signed out): clear any admin data left on the page.
   if (!isAdmin()) {
     $('cohortList').innerHTML = '';
     $('peopleTable').innerHTML = '';
     $('adminMsg').textContent = '';
-    if (!$('admin').hidden) show('signin');
+    $('waitingList').replaceChildren();
+    $('outboxList').replaceChildren();
+    if (!$('admin').hidden || !$('approval').hidden) show('signin');
   }
   // Fill in the name from the profile if this browser doesn't have it yet.
   if (profile && profile.full_name && !$('studentName').value) {
@@ -1316,26 +1311,92 @@ $('labUndo').onclick = function () { lab.code[labUndo.kind] = labUndo.code; labU
 // 4. MENTOR SPACE
 // One blank cell at the end, always. When Astra fills it, her creation
 // becomes a row and a new blank cell appears. Students can only read.
-// Saved in this browser for now (next milestone: a Supabase table that
-// only the server, where Astra runs, can write).
+// The sample date announcement stays out of the published examples.
 // =====================================================================
-// A cell: { kind, title, html, topic, status, at }
-//   kind: 'app', 'website', 'announcement' or 'idea'
-//   topic: 'money', 'jobs' or 'dates' for announcements that need approval
-//   status: 'posted', 'waiting' (for the founder) or 'rejected'
-function getCells() { return load('space.cells', []); }
-function setCells(cells) { save('space.cells', cells); }
+const ASTRA_SAMPLES = [
+  { kind: 'app', title: 'Tip calculator', code: '<label>Bill <input id="b" type="number" value="40"></label> <button onclick="o.textContent=(b.value*0.2).toFixed(2)">20% tip</button> <b id="o"></b>' },
+  { kind: 'idea', title: 'Build a page for a family recipe', code: '<p>Idea: put a family recipe online with HTML, then style it with CSS.</p>' },
+  { kind: 'announcement', needs_approval: true, title: 'Level 7 opens next Monday', code: '<p>Level 7 opens next Monday for this cohort.</p>' },
+  { kind: 'website', title: 'Hello, cohort', code: '<h1>Hello, cohort</h1><p>Welcome to WebHub Apps Bootcamp.</p>' }
+];
+
+let posted = [];
+let spaceRequest = 0;
+let previewRequest = 0;
+
+function closeCell() {
+  ++previewRequest;
+  $('cellOpen').hidden = true;
+  $('cellPreview').srcdoc = '';
+  $('cellTitle').textContent = $('cellMeta').textContent = $('cellCode').textContent = '';
+}
+
+function resetMentorSpace() {
+  ++spaceRequest;
+  posted = [];
+  closeCell();
+  drawCells();
+  $('waitingList').replaceChildren();
+  $('spaceStatus').textContent = currentUser ? 'Open Mentor Space to load creations.' : 'Sign in to see Astra’s creations.';
+}
+
+async function loadMentorSpace(background = false) {
+  const review = !$('approval').hidden;
+  if (!currentUser || !supabaseClient || (review && !isAdmin())) return;
+  const request = ++spaceRequest;
+  const status = review ? $('waitingList') : $('spaceStatus');
+  if (!background && (review || !posted.length)) status.textContent = 'Loading…';
+  try {
+    // Fetch app source only when opened. Page past the Data API's row limit.
+    const rows = [];
+    const size = 200;
+    while (true) {
+      let query = supabaseClient.from('mentor_space_items')
+        .select(review ? 'id,title,summary,code' : 'id,created_at,kind,title,summary');
+      query = review
+        ? query.eq('needs_approval', true).is('approved_at', null)
+        : query.or('needs_approval.eq.false,approved_at.not.is.null');
+      const { data, error } = await query.order('created_at').order('id')
+        .range(rows.length, rows.length + size - 1);
+      if (request !== spaceRequest) return;
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < size) break;
+    }
+    if (review) {
+      if (isAdmin()) drawWaiting(rows);
+      return;
+    }
+    const next = rows.length ? rows : ASTRA_SAMPLES.filter(item => !item.needs_approval);
+    status.textContent = rows.length ? 'Only Astra can add creations.' : 'No published creations yet. Showing examples.';
+    // Rows are immutable after publication. Leave focus on an unchanged card.
+    if (background && posted.length === next.length && posted.every((item, i) => item.id === next[i].id)) return;
+    posted = next;
+    drawCells();
+  } catch {
+    if (request === spaceRequest && !(background && review)) status.textContent = 'Could not refresh. Reopen this screen to try again.';
+  }
+}
+
+// Pick up new creations without opening a write channel or changing Realtime settings.
+setInterval(function () {
+  if (!document.hidden && (!$('space').hidden || !$('approval').hidden)) loadMentorSpace(true);
+}, 30000);
+$('spaceRefresh').onclick = function () { show('space'); };
+
+function cellDate(item) {
+  return item.created_at ? new Date(item.created_at).toLocaleDateString('en-US', { dateStyle: 'medium' }) : 'Example';
+}
 
 function drawCells() {
-  const posted = getCells().filter(function (c) { return c.status === 'posted'; });
   $('cells').innerHTML = posted.map(function (c, i) {
     return '<div class="cell"><span class="kind">' + esc(c.kind) + '</span><h3>' + esc(c.title) + '</h3>' +
-      '<p class="soft small">' + esc(c.at) + '</p><button data-cell="' + i + '">Open</button></div>';
+      '<p class="soft small">' + esc(cellDate(c)) + '</p><button data-cell="' + i + '">Open</button></div>';
   }).join('') + '<div class="cell" id="blank"><span class="kind">Next</span><p class="soft">Waiting for ' + esc(CONFIG.mentorName) + '\'s next creation</p></div>';
   // The same cells as database rows, with the blank row on top.
   $('mtable').innerHTML = '<table><tr><th>id</th><th>kind</th><th>title</th><th>created</th></tr>' +
-    '<tr class="new"><td>' + (posted.length + 1) + '</td><td>blank</td><td>waiting for ' + esc(CONFIG.mentorName) + '</td><td></td></tr>' +
-    posted.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(c.kind) + '</td><td>' + esc(c.title) + '</td><td>' + esc(c.at) + '</td></tr>'; }).reverse().join('') +
+    '<tr class="new"><td></td><td>blank</td><td>waiting for ' + esc(CONFIG.mentorName) + '</td><td></td></tr>' +
+    posted.map(function (c, i) { return '<tr><td>' + esc(c.id || i + 1) + '</td><td>' + esc(c.kind) + '</td><td>' + esc(c.title) + '</td><td>' + esc(cellDate(c)) + '</td></tr>'; }).reverse().join('') +
     '</table>';
 }
 // Switch between her space (cells) and the database table.
@@ -1346,51 +1407,36 @@ $('spaceViews').onclick = function (e) {
   $('cells').hidden = b.dataset.sview !== 'space';
   $('mtable').hidden = b.dataset.sview !== 'table';
 };
-$('cells').onclick = function (e) {
+$('cells').onclick = async function (e) {
   const b = e.target.closest('[data-cell]');
   if (!b) return;
-  const c = getCells().filter(function (x) { return x.status === 'posted'; })[Number(b.dataset.cell)];
+  const c = posted[Number(b.dataset.cell)];
+  closeCell();
+  const request = previewRequest;
   $('cellOpen').hidden = false;
   $('cellTitle').textContent = c.title;
-  $('cellMeta').textContent = 'A' + (c.kind === 'app' || c.kind === 'idea' || c.kind === 'announcement' ? 'n ' : ' ') + c.kind + ' by ' + CONFIG.mentorName + ', ' + c.at;
-  $('cellPreview').srcdoc = c.html;
-  $('cellCode').textContent = c.html;
+  $('cellMeta').textContent = 'Loading…';
   $('cellCode').hidden = true;
+  $('cellCodeBtn').disabled = true;
+  try {
+    let code = c.code;
+    if (c.id) {
+      const result = await supabaseClient.from('mentor_space_items')
+        .select('code').eq('id', c.id).maybeSingle();
+      if (request !== previewRequest) return;
+      if (result.error || !result.data) throw new Error();
+      code = result.data.code;
+    }
+    $('cellMeta').textContent = [c.kind + ' by ' + CONFIG.mentorName, cellDate(c), c.summary].filter(Boolean).join(' · ');
+    $('cellPreview').srcdoc = code || '<p>' + esc(c.summary) + '</p>';
+    $('cellCode').textContent = code;
+    $('cellCodeBtn').disabled = !code;
+  } catch {
+    if (request === previewRequest) $('cellMeta').textContent = 'Could not open this creation. Try again.';
+  }
 };
 $('cellCodeBtn').onclick = function () { $('cellCode').hidden = !$('cellCode').hidden; };
-$('cellClose').onclick = function () { $('cellOpen').hidden = true; };
-
-// Astra fills the blank cell. Announcements about money, jobs or dates
-// wait for the founder instead of posting.
-function createInSpace(item) {
-  const needsApproval = item.kind === 'announcement' && ['money', 'jobs', 'dates'].includes(item.topic);
-  const cells = getCells();
-  cells.push({
-    kind: item.kind, title: item.title, html: item.html, topic: item.topic || null,
-    status: needsApproval ? 'waiting' : 'posted',
-    at: new Date().toLocaleDateString('en-US', { dateStyle: 'medium' })
-  });
-  setCells(cells);
-  if (needsApproval) astraLog('request', 'Approve my announcement about ' + item.topic + ': "' + item.title + '".');
-  drawCells();
-}
-
-// The API Astra will use from the server in the next milestone.
-window.MentorSpace = { create: createInSpace, list: getCells };
-
-// Developer tool: pretend Astra made something, to see the space fill.
-const ASTRA_SAMPLES = [
-  { kind: 'app', title: 'Tip calculator', html: '<label>Bill <input id="b" type="number" value="40"></label> <button onclick="o.textContent=(b.value*0.2).toFixed(2)">20% tip</button> <b id="o"></b>' },
-  { kind: 'idea', title: 'Build a page for a family recipe', html: '<p>Idea: put a family recipe online with HTML, then style it with CSS.</p>' },
-  { kind: 'announcement', topic: 'dates', title: 'Level 7 opens next Monday', html: '<p>Level 7 opens next Monday for this cohort.</p>' },
-  { kind: 'website', title: 'Hello, cohort', html: '<h1>Hello, cohort</h1><p>Welcome to WebHub Apps Bootcamp.</p>' }
-];
-$('astraCreate').onclick = function () {
-  const sample = ASTRA_SAMPLES[getCells().length % ASTRA_SAMPLES.length];
-  createInSpace(sample);
-  if (sample.kind === 'idea') astraLog('suggestion', 'Students could practice with a family recipe page this week.');
-  $('astraCreate').textContent = 'Created: ' + sample.title;
-};
+$('cellClose').onclick = closeCell;
 
 // =====================================================================
 // ASTRA'S LOG: requests and suggestions for the founder
@@ -1481,6 +1527,7 @@ $('disputeSend').onclick = function () {
 // 7. APPROVAL PAGE (founder)
 // =====================================================================
 function drawApproval() {
+  if (!isAdmin()) return;
   // 1. Cohort dates
   const cohort = load('founder.cohort', { start: '', gap: CONFIG.cohortGap });
   $('cohortStartIn').value = cohort.start;
@@ -1492,15 +1539,7 @@ function drawApproval() {
 
   drawAstraLog();
 
-  // 3. Announcements waiting
-  const cells = getCells();
-  const waiting = cells.map(function (c, i) { return { c: c, i: i }; }).filter(function (x) { return x.c.status === 'waiting'; });
-  $('waitingList').innerHTML = waiting.length ? waiting.map(function (x) {
-    return '<li data-i="' + x.i + '"><b>About ' + esc(x.c.topic) + '</b>' +
-      '<label>Title <input class="annTitle" type="text" value="' + esc(x.c.title) + '"></label>' +
-      '<label>Message (what students will see) <textarea class="annBody" rows="3">' + esc(x.c.html) + '</textarea></label>' +
-      '<button data-act="approve">Approve</button> <button data-act="reject">Reject</button></li>';
-  }).join('') : '<li>Nothing is waiting.</li>';
+  // Section 3 loads separately from Supabase in loadMentorSpace().
 
   // 4 to 6. Students (this browser's student, until Milestone 2 adds accounts)
   const a = load('bootcamp.accepted', null);
@@ -1528,8 +1567,7 @@ function drawApproval() {
   }).join('') : '<li>No messages.</li>';
 
   // Welcome emails, from the enrollments saved on the server (admins only).
-  $('outboxList').innerHTML = !isAdmin() ? '<li>Sign in as an admin to see welcome emails.</li>'
-    : allEnrollments.length ? allEnrollments.map(function (en) {
+  $('outboxList').innerHTML = allEnrollments.length ? allEnrollments.map(function (en) {
       return '<li>' + esc(en.student_name) + ', ' + esc(en.package_key) + ': ' +
         (en.welcome_message_id ? 'sent' : 'not sent yet' + (en.welcome_last_error ? ' (' + esc(en.welcome_last_error) + ')' : '')) + '</li>';
     }).join('') : '<li>No enrollments yet.</li>';
@@ -1541,17 +1579,34 @@ $('cohortSave').onclick = function () {
   $('cohortMsg').textContent = 'Saved. New enrollments use these dates.';
 };
 
-$('waitingList').onclick = function (e) {
-  const act = e.target.dataset.act;
-  if (!act) return;
-  const li = e.target.closest('li');
-  const cells = getCells();
-  const cell = cells[Number(li.dataset.i)];
-  cell.title = li.querySelector('.annTitle').value.trim() || cell.title;
-  cell.html = li.querySelector('.annBody').value;
-  cell.status = act === 'approve' ? 'posted' : 'rejected';
-  setCells(cells);
-  drawApproval();
+function drawWaiting(rows) {
+  const current = $('waitingList').querySelectorAll('li[data-id]');
+  if (rows.length && rows.length === current.length && rows.every((row, i) => row.id === current[i].dataset.id)) return;
+  $('waitingList').innerHTML = rows.length ? rows.map(function (item) {
+    return '<li data-id="' + esc(item.id) + '"><b>Announcement</b>' +
+      '<label>Title <input class="annTitle" type="text" readonly value="' + esc(item.title) + '"></label>' +
+      '<label>Message and source <textarea class="annBody" rows="3" readonly>' +
+      esc([item.summary, item.code].filter(Boolean).join('\n\n')) + '</textarea></label>' +
+      '<button data-act="approve">Approve</button> <button data-act="refresh">Refresh</button></li>';
+  }).join('') : '<li>Nothing is waiting.</li>';
+}
+
+$('waitingList').onclick = async function (e) {
+  const button = e.target.closest('[data-act]');
+  if (!button || !isAdmin()) return;
+  if (button.dataset.act === 'refresh') return loadMentorSpace();
+  const id = button.closest('li').dataset.id;
+  button.disabled = true;
+  try {
+    const result = await supabaseClient.functions.invoke(CONFIG.spaceFunction, {
+      body: { action: 'approve', id }
+    });
+    if (result.error || !result.data?.approved) throw new Error();
+    if (button.isConnected && isAdmin()) loadMentorSpace();
+  } catch {
+    button.textContent = 'Approval failed. Retry';
+    button.disabled = false;
+  }
 };
 
 $('studentTable').onchange = function (e) {
@@ -1606,7 +1661,7 @@ function runHealthCheck() {
     'Sign-in (Supabase): ' + (!supabaseClient ? 'library did not load' : currentUser ? 'signed in as ' + currentUser.email + (profile ? ' (' + profile.role + ')' : '') : 'connected, not signed in'),
     'Payments (Stripe): not connected yet',
     'Mentor engine (' + CONFIG.mentorEngine + '): ' + (CONFIG.mentorEndpoint ? 'endpoint set' : 'not connected yet'),
-    'Mentor Space server: ' + (CONFIG.spaceEndpoint ? 'endpoint set' : 'not connected yet'),
+    'Mentor Space: ' + esc($('spaceStatus').textContent),
     'Enrollment server (' + CONFIG.enrollFunction + ' function): ' + (myEnrollment ? 'your enrollment is saved (' + myEnrollment.package_key + ')' : currentUser ? 'no saved enrollment for you yet' : 'sign in to check'),
     'Welcome email: sent by the server, only for the student\'s own package' + (myEnrollment ? (myEnrollment.welcome_message_id ? ' (yours was sent)' : ' (yours not sent yet)') : ''),
     'Secret keys in this page: none (only the public publishable key, from config.js)'
@@ -1712,6 +1767,24 @@ drawCells();
 drawAstraLog();
 drawDisputes();
 drawTuition();
+
+// Runs when the page opens, after the email link, and on sign-out.
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(function (event, session) {
+    const nextUser = session ? session.user : null;
+    const changed = currentUser?.id !== nextUser?.id;
+    currentUser = nextUser;
+    if (changed) {
+      profile = null;
+      resetMentorSpace();
+      drawProfile();
+    }
+    drawSignIn();
+    // Supabase asks us not to wait on other Supabase calls inside this
+    // listener, so the profile loads a moment later.
+    setTimeout(loadProfile, 0);
+  });
+}
 </script>
 </body>
 </html>
